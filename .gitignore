@@ -1,5 +1,7 @@
 node_modules/
 .local-files/
+.local-postgres/
+.local-*.log
 dist/
 coverage/
 .vite/

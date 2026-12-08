@@ -6,6 +6,7 @@ export const errorCodeSchema = z.enum([
   "FORBIDDEN",
   "NOT_FOUND",
   "CONFLICT",
+  "INVALID_CURSOR",
   "UPLOAD_TOO_LARGE",
   "THROTTLED",
   "INTERNAL_ERROR",

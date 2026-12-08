@@ -20,7 +20,7 @@ export class LocalObjectStorage implements ObjectStorage{
     const expected=createHmac("sha256",this.secret).update(body).digest();const supplied=Buffer.from(signature,"base64url");
     if(supplied.length!==expected.length||!timingSafeEqual(expected,supplied))throw new Error("Invalid file ticket");
     const ticket=JSON.parse(Buffer.from(body,"base64url").toString("utf8")) as Ticket;
-    if(ticket.method!==method||ticket.expiresAt<Date.now()||(!ticket.key.startsWith("claims/")&&!ticket.key.startsWith("requests/")))throw new Error("Expired file ticket");
+    if(ticket.method!==method||ticket.expiresAt<Date.now()||!ticket.key.startsWith("submissions/"))throw new Error("Expired file ticket");
     return ticket;
   }
   async authorizeUpload(key:string,contentType:string,contentLength:number):Promise<UploadGrant>{

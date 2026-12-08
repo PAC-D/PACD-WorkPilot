@@ -80,11 +80,15 @@ export interface Column<T> {
 export function DataTable<T>({
   caption,
   columns,
+  getRowClassName,
+  getRowId,
   getRowKey,
   rows,
 }: {
   caption: string;
   columns: ReadonlyArray<Column<T>>;
+  getRowClassName?: (row: T) => string;
+  getRowId?: (row: T) => string;
   getRowKey: (row: T) => string;
   rows: ReadonlyArray<T>;
 }) {
@@ -103,7 +107,7 @@ export function DataTable<T>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--canvas)]" key={getRowKey(row)}>
+            <tr className={`border-b border-[var(--border)] last:border-0 hover:bg-[var(--canvas)] ${getRowClassName?.(row) ?? ""}`} id={getRowId?.(row)} key={getRowKey(row)}>
               {columns.map((column) => (
                 <td className="px-4 py-3 align-middle text-[var(--ink)]" key={column.key}>
                   {column.render(row)}
@@ -199,5 +203,25 @@ export function FileUpload({ accept, disabled, label = "Attach file", onSelect }
     {label}
     <input accept={accept} className="sr-only" disabled={disabled} onChange={(event)=>{const file=event.currentTarget.files?.[0];if(file)onSelect(file);event.currentTarget.value="";}} type="file"/>
   </label>;
+}
+
+export function Dialog({ children, footer, onClose, open, title }: {
+  children: ReactNode;
+  footer?: ReactNode;
+  onClose: () => void;
+  open: boolean;
+  title: string;
+}) {
+  if (!open) return null;
+  return <div className="fixed inset-0 z-50 grid place-items-center bg-[var(--navy-950)]/60 p-4" onMouseDown={(event)=>{if(event.target===event.currentTarget)onClose();}}>
+    <section aria-labelledby="shared-dialog-title" aria-modal="true" className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-xl" role="dialog">
+      <header className="flex items-center justify-between gap-4 border-b border-[var(--border)] px-5 py-4">
+        <h2 className="type-section-title text-[var(--navy-900)]" id="shared-dialog-title">{title}</h2>
+        <Button aria-label="Close dialog" onClick={onClose} variant="ghost">Close</Button>
+      </header>
+      <div className="min-h-0 flex-1 overflow-auto p-5">{children}</div>
+      {footer ? <footer className="flex flex-wrap justify-end gap-2 border-t border-[var(--border)] px-5 py-4">{footer}</footer> : null}
+    </section>
+  </div>;
 }
 

@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-export const MAX_UPLOAD_BYTES = 5_000_000;
+export const MAX_UPLOAD_BYTES = 2_000_000;
 
 export const allowedUploadMimeSchema = z.enum([
   "application/pdf",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "image/jpeg",
   "image/png",
+  "image/webp",
 ]);
 
 const uploadBase = z.object({
@@ -14,10 +14,7 @@ const uploadBase = z.object({
   mimeType: allowedUploadMimeSchema,
   sizeBytes: z.number().int().positive().max(MAX_UPLOAD_BYTES),
 });
-export const uploadIntentSchema = z.union([
-  uploadBase.extend({claimId:z.string().min(1),requestId:z.never().optional()}),
-  uploadBase.extend({requestId:z.string().min(1),claimId:z.never().optional()}),
-]);
+export const uploadIntentSchema = uploadBase.extend({ submissionId: z.string().uuid() });
 
 export type UploadIntent = z.infer<typeof uploadIntentSchema>;
 

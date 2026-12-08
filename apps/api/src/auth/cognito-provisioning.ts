@@ -1,9 +1,9 @@
 import { AdminCreateUserCommand, AdminDeleteUserCommand, AdminGetUserCommand, CognitoIdentityProviderClient, UsernameExistsException, type AdminCreateUserCommandInput } from "@aws-sdk/client-cognito-identity-provider";
-import type { Account, CreateHostedAccountInput, CreateLocalAccountInput, Principal } from "@pacd/contracts";
+import type { AccountRecord, CreateAccountInput, CreateHostedDashboardAccountInput, Principal } from "@pacd/contracts";
 
-import { DomainError, type PlatformService } from "../modules/platform-service.ts";
+import type { DashboardService } from "../modules/dashboard-service.ts";
 
-export function cognitoCreateUserInput(userPoolId: string, input: CreateHostedAccountInput): AdminCreateUserCommandInput {
+export function cognitoCreateUserInput(userPoolId: string, input: CreateHostedDashboardAccountInput): AdminCreateUserCommandInput {
   return {
     MessageAction: "SUPPRESS",
     TemporaryPassword: input.temporaryPassword,
@@ -18,9 +18,9 @@ export function cognitoCreateUserInput(userPoolId: string, input: CreateHostedAc
 export class CognitoProvisioningService {
   private readonly client: CognitoIdentityProviderClient;
   private readonly userPoolId: string;
-  private readonly platform: PlatformService;
+  private readonly platform: DashboardService;
 
-  constructor(region: string, userPoolId: string, platform: PlatformService) {
+  constructor(region: string, userPoolId: string, platform: DashboardService) {
     this.client = new CognitoIdentityProviderClient({ region });
     this.userPoolId = userPoolId;
     this.platform = platform;
@@ -28,10 +28,10 @@ export class CognitoProvisioningService {
 
   async createUser(
     actor: Principal,
-    input: CreateHostedAccountInput,
+    input: CreateHostedDashboardAccountInput,
     idempotencyKey: string,
     requestId: string,
-  ): Promise<Account> {
+  ): Promise<AccountRecord> {
     const { temporaryPassword, ...profile } = input;
     let created = false;
     let subject: string;
@@ -49,7 +49,7 @@ export class CognitoProvisioningService {
     }
     if (!subject) throw new Error("Cognito did not return a user subject");
     try {
-      return await this.platform.createAccount(actor, profile satisfies CreateLocalAccountInput, subject, idempotencyKey, requestId);
+      return await this.platform.createAccount(actor, profile satisfies CreateAccountInput, subject, idempotencyKey, requestId);
     } catch (error) {
       if (created) {
         await this.client.send(new AdminDeleteUserCommand({ Username: input.username, UserPoolId: this.userPoolId }))

@@ -6,13 +6,14 @@ import type { Principal } from "@pacd/contracts";
 import { createApi } from "../app.ts";
 
 const principal: Principal = {
-  department: "Administration",
   displayName: "Test User",
+  email: null,
   employeeCode: "EMP-001",
   id: "sub-1",
-  permissions: ["work.read.own"],
   policyVersion: 1,
   role: "USER",
+  username: "test.user",
+  version: 1,
 };
 
 function testApi(authenticate: () => Promise<Principal | null>) {
@@ -36,7 +37,7 @@ test("GET /me returns the standard unauthenticated envelope", async () => {
 test("local browser origin and identity header pass CORS preflight", async () => {
   const response = await testApi(async () => null).request("/api/v1/me", {
     headers: {
-      "Access-Control-Request-Headers": "x-workpilot-local-user",
+      "Access-Control-Request-Headers": "x-pacd-dashboard-local-user",
       "Access-Control-Request-Method": "GET",
       Origin: "http://127.0.0.1:5173",
     },
@@ -44,6 +45,6 @@ test("local browser origin and identity header pass CORS preflight", async () =>
   });
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), "http://127.0.0.1:5173");
-  assert.match(response.headers.get("access-control-allow-headers") ?? "", /X-WorkPilot-Local-User/i);
+  assert.match(response.headers.get("access-control-allow-headers") ?? "", /X-PACD-Dashboard-Local-User/i);
   assert.match(response.headers.get("access-control-allow-headers") ?? "", /Authorization/i);
 });

@@ -8,7 +8,7 @@ test("builds a bounded local PostgreSQL pool configuration", () => {
 
   assert.equal(config.apiHost, "127.0.0.1");
   assert.equal(config.database.host, "127.0.0.1");
-  assert.equal(config.database.database, "workpilot");
+  assert.equal(config.database.database, "pacd_dashboard");
   assert.equal(config.database.max, 5);
   assert.equal(config.localAuthEnabled, false);
   assert.equal(config.nodeEnvironment, "development");
@@ -39,7 +39,7 @@ test("allows local identity only outside production", () => {
 
 test("requires complete Cognito configuration in production", () => {
   assert.throws(
-    () => readRuntimeConfig({ DATABASE_URL: "postgresql://example.invalid/workpilot", NODE_ENV: "production", CURSOR_SECRET: "secret" }),
+    () => readRuntimeConfig({ DATABASE_URL: "postgresql://example.invalid/pacd_dashboard", NODE_ENV: "production", CURSOR_SECRET: "secret" }),
     /AWS_REGION, Cognito, and S3 configuration are required/,
   );
   const config = readRuntimeConfig({
@@ -47,16 +47,16 @@ test("requires complete Cognito configuration in production", () => {
     COGNITO_CLIENT_ID: "client-id",
     COGNITO_USER_POOL_ID: "eu-north-1_pool",
     CURSOR_SECRET: "secret",
-    DATABASE_URL: "postgresql://example.invalid/workpilot",
+    DATABASE_URL: "postgresql://example.invalid/pacd_dashboard",
     NODE_ENV: "production",
-    S3_UPLOAD_BUCKET: "workpilot-test-files",
+    S3_UPLOAD_BUCKET: "pacd-dashboard-test-files",
   });
   assert.deepEqual(config.cognito, { clientId: "client-id", userPoolId: "eu-north-1_pool" });
 });
 
 test("accepts a managed DATABASE_URL without requiring local password variables", () => {
-  const config = readRuntimeConfig({ DATABASE_URL: "postgresql://example.invalid/workpilot" });
-  assert.equal(config.database.connectionString, "postgresql://example.invalid/workpilot");
+  const config = readRuntimeConfig({ DATABASE_URL: "postgresql://example.invalid/pacd_dashboard" });
+  assert.equal(config.database.connectionString, "postgresql://example.invalid/pacd_dashboard");
 });
 
 test("rejects missing local database credentials and invalid ports", () => {

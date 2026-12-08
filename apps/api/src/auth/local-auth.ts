@@ -3,7 +3,7 @@ import type { Pool } from "pg";
 
 import { loadActivePrincipal } from "./principal.ts";
 
-const localIdentityHeader = "x-workpilot-local-user";
+const localIdentityHeader = "x-pacd-dashboard-local-user";
 
 export interface LocalIdentitySummary {
   displayName: string;
@@ -35,7 +35,7 @@ export async function listLocalIdentities(pool: Pool): Promise<ReadonlyArray<Loc
   }>(
     `SELECT account_sub, display_name, employee_code, role, username
        FROM accounts
-      WHERE status = 'ACTIVE' AND account_sub LIKE 'local-%'
+      WHERE active = true AND account_sub LIKE 'local-%'
       ORDER BY employee_code, account_sub`,
   );
   return result.rows.map((row) => ({

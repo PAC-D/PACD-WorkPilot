@@ -30,7 +30,7 @@ export async function runMigrations(pool: Pool): Promise<MigrationResult> {
         applied_at timestamptz NOT NULL DEFAULT now()
       )
     `);
-    await client.query("SELECT pg_advisory_lock(hashtext($1))", ["pacd_workpilot_schema_migrations"]);
+    await client.query("SELECT pg_advisory_lock(hashtext($1))", ["pacd_dashboard_schema_migrations"]);
 
     const files = (await readdir(migrationsDirectory)).filter((file) => migrationFilePattern.test(file)).sort();
     const migrationRows = await client.query<AppliedMigration>("SELECT name, checksum FROM schema_migrations");
@@ -61,7 +61,7 @@ export async function runMigrations(pool: Pool): Promise<MigrationResult> {
 
     return { applied, existing };
   } finally {
-    await client.query("SELECT pg_advisory_unlock(hashtext($1))", ["pacd_workpilot_schema_migrations"]).catch(() => undefined);
+    await client.query("SELECT pg_advisory_unlock(hashtext($1))", ["pacd_dashboard_schema_migrations"]).catch(() => undefined);
     client.release();
   }
 }

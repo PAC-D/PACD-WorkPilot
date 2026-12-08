@@ -56,11 +56,11 @@ export function readRuntimeConfig(environment: NodeJS.ProcessEnv = process.env):
   const database: PoolConfig = connectionString
     ? { connectionString }
     : {
-        database: environment.POSTGRES_DB?.trim() || "workpilot",
+        database: environment.POSTGRES_DB?.trim() || "pacd_dashboard",
         host: environment.POSTGRES_HOST?.trim() || "127.0.0.1",
         password: required(environment, "POSTGRES_PASSWORD"),
         port: port(environment, "POSTGRES_PORT", 5432),
-        user: environment.POSTGRES_USER?.trim() || "workpilot",
+        user: environment.POSTGRES_USER?.trim() || "pacd_dashboard",
       };
 
   return {

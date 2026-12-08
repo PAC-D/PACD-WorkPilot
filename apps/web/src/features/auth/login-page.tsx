@@ -1,5 +1,5 @@
 import { completeNewPasswordInputSchema, signInInputSchema, type CompleteNewPasswordInput, type SignInInput } from "@pacd/contracts";
-import { Activity, ArrowRight, CheckCircle2, Eye, EyeOff, FolderKanban, ReceiptText, RefreshCw } from "lucide-react";
+import { ArrowRight, Bell, BriefcaseBusiness, CheckCircle2, Eye, EyeOff, ReceiptText, RefreshCw } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { addBasePath, normalizeBasePath } from "../../lib/base-path";
@@ -10,7 +10,7 @@ export interface LocalIdentity {
   displayName: string;
   employeeCode: string;
   id: string;
-  role: "USER" | "ADMIN" | "SUPER_ADMIN";
+  role: "USER" | "ADMIN";
   username: string;
 }
 
@@ -117,17 +117,17 @@ function PasswordField({ autoComplete, label, name, onToggle, visible }: {
 
 function AuthStory() {
   const steps = [
-    { icon: <FolderKanban aria-hidden="true" size={19}/>, label: "Projects" },
-    { icon: <Activity aria-hidden="true" size={19}/>, label: "Work updates" },
-    { icon: <ReceiptText aria-hidden="true" size={19}/>, label: "Claims / requests" },
+    { icon: <BriefcaseBusiness aria-hidden="true" size={19}/>, label: "Work" },
+    { icon: <ReceiptText aria-hidden="true" size={19}/>, label: "Claims & Requests" },
+    { icon: <Bell aria-hidden="true" size={19}/>, label: "Notifications" },
     { icon: <CheckCircle2 aria-hidden="true" size={19}/>, label: "Review" },
   ];
 
   return <section className="login-story" aria-labelledby="login-story-title">
     <div className="login-brand-frame"><img alt="PACD" className="login-brand" src={logoSource} /></div>
     <div className="login-story-copy">
-      <h1 className="login-title" id="login-story-title">PACD WorkPilot</h1>
-      <div aria-label="WorkPilot workflow: projects, work updates, claims and requests, and review" className="workflow-loop">
+      <h1 className="login-title" id="login-story-title">PACD Dashboard</h1>
+      <div aria-label="PACD Dashboard workflow: work, submissions, notifications, and review" className="workflow-loop">
         <div className="workflow-track">
           <span className="workflow-progress" aria-hidden="true" />
           {steps.map((step, index) => <div className="workflow-step-wrap" key={step.label}>

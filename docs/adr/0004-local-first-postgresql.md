@@ -13,7 +13,7 @@ Migrations use portable PostgreSQL features and avoid provider-specific SQL. A l
 For an AWS deployment, Aurora Serverless PostgreSQL with the RDS Data API remains an option, but it is not selected or provisioned by this ADR. A deployment ADR and cost approval are required first.
 
 ## Local identity and files
-Local development may use explicit mock identity and file adapters with fictional data only. They must be impossible to enable accidentally in production. PACD WorkPilot never stores user passwords. Production identity remains Cognito-compatible until a later approved identity ADR says otherwise.
+Local development may use explicit mock identity and file adapters with fictional data only. They must be impossible to enable accidentally in production. PACD Dashboard never stores user passwords. Production identity remains Cognito-compatible until a later approved identity ADR says otherwise.
 
 ## Consequences
 - Relational constraints and transactions simplify memberships, approval histories, reporting, idempotency, and audit writes.

@@ -1,13 +1,13 @@
-name: pacd-workpilot
+name: pacd-dashboard
 
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-workpilot}
+      POSTGRES_DB: ${POSTGRES_DB:-pacd_dashboard}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
-      POSTGRES_USER: ${POSTGRES_USER:-workpilot}
+      POSTGRES_USER: ${POSTGRES_USER:-pacd_dashboard}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -21,7 +21,7 @@ services:
       context: .
       dockerfile: deploy/Dockerfile.api
     command: ["node", "--experimental-strip-types", "apps/api/src/db/migrate.ts"]
-    env_file: ${WORKPILOT_ENV_FILE:-deploy/lightsail.env}
+    env_file: ${PACD_DASHBOARD_ENV_FILE:-deploy/lightsail.env}
     environment:
       POSTGRES_HOST: postgres
     depends_on:
@@ -34,7 +34,7 @@ services:
       context: .
       dockerfile: deploy/Dockerfile.api
     restart: unless-stopped
-    env_file: ${WORKPILOT_ENV_FILE:-deploy/lightsail.env}
+    env_file: ${PACD_DASHBOARD_ENV_FILE:-deploy/lightsail.env}
     environment:
       API_HOST: 0.0.0.0
       POSTGRES_HOST: postgres
@@ -47,15 +47,15 @@ services:
       context: .
       dockerfile: deploy/Dockerfile.web
       args:
-        VITE_API_URL: /workpilot/api/v1
+        VITE_API_URL: /pacd-dashboard/api/v1
         VITE_AUTH_MODE: cognito
-        VITE_BASE_PATH: /workpilot/
+        VITE_BASE_PATH: /pacd-dashboard/
         VITE_COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID:?Set COGNITO_CLIENT_ID}
         VITE_COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:?Set COGNITO_USER_POOL_ID}
         VITE_FILE_UPLOADS_ENABLED: "true"
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${WORKPILOT_WEB_PORT:-8080}:80"
+      - "127.0.0.1:${PACD_DASHBOARD_WEB_PORT:-8080}:80"
     depends_on:
       - api
 

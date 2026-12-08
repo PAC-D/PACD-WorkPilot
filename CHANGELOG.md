@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-08 - Topbar notifications and creator/assignee work rules
+
+- Moved notifications from sidebar navigation into a topbar bell with a red unread count, scrollable history, recipient-owned read/delete actions, and exact work/submission navigation.
+- Added concise role-aware help in the topbar and surfaced field-specific validation messages, including username and email format guidance.
+- Restricted work detail editing to its creator and status changes to its assignee, replaced status cycling with a dropdown, and preserved creation-order rows across status changes.
+- Exposed child-work context in Admin views and blocked parent completion until all children are done in both service logic and PostgreSQL.
+- Added forward migration `0003_work_rules.sql`, shared row targeting support, authorization/invariant tests, and updated product, security, data, API, cache-adjacent UI, and implementation documentation.
+
+## 2026-12-06 - Functional workflow refinements
+
+- Kept the established shell and design tokens while refining the Overview, My Work, Claims & Requests, Notifications, Team, Audit, and Profile functions.
+- Added required approximate work due dates, reason-required date changes, persistent DOING-time accumulation, clearer parent/subwork presentation, and Overview upcoming/idle states.
+- Added conditional custom categories, create-then-upload proof documents, private PDF/image review with image zoom, and server-confirmed approval/rejection from the review dialog.
+- Added contextual recipient-owned notifications with exact claim/request/work type, initiating person, and non-audited deletion.
+- Added account editing and safeguarded deletion, self-service display-name updates, and Cognito password changes without making local identities store passwords.
+- Added key-audit filtering by exact activity type/person and readable actor names while excluding notification noise.
+- Improved Audit readability with colored Work/Claim/Request/Account/Document chips and blank-note placeholders.
+- Refined Profile UX so immutable identity values render as readable text and only editable values use form fields.
+- Moved claim/request creation into an Add new dialog opened by a circular plus action, keeping history visible as the default page content.
+- Gave the Add new action a light surfaced treatment and darker hover state so it remains distinct from the page background.
+- Added forward migration `0002_functional_refinements.sql`; updated shared Zod contracts, API routes, authorization, indexes, tests, and canonical documentation.
+
+## 2026-12-04 - PACD Dashboard functional baseline
+
+- Renamed the product and tracked technical identifiers to PACD Dashboard.
+- Accepted ADR-0008 for the fresh pre-launch database, two-role authorization model, combined work domain, combined submissions, private notifications, and removal of live transport/polling.
+- Replaced the four unused local migrations with `0001_baseline.sql` for accounts, work, submissions, files, notifications, audit, and idempotency.
+- Added shared Zod contracts and Hono routes for account administration, two-level work, claims/requests as submissions, decisions/payment, notification inbox, overview, audit, and private files.
+- Preserved Cognito/S3 boundaries, transactions, keyset pagination, optimistic versions, idempotency, integer money, and append-only audit.
+- Removed the old backend service, project/activity schema, granular grants/scopes, separate claim/request routes, outbox, PostgreSQL event stream, and recurring refresh design.
+- Unit tests, lint, type checking, and production build pass. PostgreSQL integration remains pending because Docker and local database configuration were unavailable in the implementation environment.
+
 ## 2026-11-24 - Simpler tasks, scoped Admin visibility and private attachments
 - Added ADR-0007 and migration `0004_simplified_work.sql` for task tags and dates, directional Admin visibility, request attachments, project name search, and post-commit event hints.
 - Added employee-owned project creation, project and task editing, Super Admin tag/assignment controls, employee dashboard summaries, and pending claim/request sections.
@@ -47,7 +79,7 @@
 - No AWS, VPS, Supabase, or other hosted resource was created.
 
 ## 2026-11-09 - Login and backend policy foundation
-- Added an original responsive PACD WorkPilot login screen with accessible username/password controls, restrained motion, reduced-motion support, and a development-only dashboard preview.
+- Added an original responsive PACD Dashboard login screen with accessible username/password controls, restrained motion, reduced-motion support, and a development-only dashboard preview.
 - Added an authentication adapter boundary without storing passwords or introducing a custom identity database.
 - Added shared Zod contracts for sign-in validation, standard errors, cursor pagination, date ranges, billing months, and 5 MB PDF/DOCX/JPG/PNG upload intents.
 - Added shared `DatePicker` and `MonthPicker` controls for reuse across modules.

@@ -3,49 +3,45 @@ import test from "node:test";
 
 import type { Principal } from "@pacd/contracts";
 
-import { getNavigation, getNavigationPath, hasPermission, resolveRoute } from "./navigation.ts";
+import { getNavigation, getNavigationPath, resolveRoute } from "./navigation.ts";
 
 const admin: Principal = {
-  department: "Operations",
   displayName: "Admin Demo",
+  email: null,
   employeeCode: "EMP-014",
   id: "demo-admin",
-  permissions: [
-    "dashboard.read.scope",
-    "users.read.scope",
-    "work.read.scope",
-    "claims.read.scope",
-    "requests.read.scope",
-  ],
   policyVersion: 3,
   role: "ADMIN",
+  username: "admin.demo",
+  version: 1,
 };
 
-test("scoped Admin sees no duplicate reports or Super Admin areas", () => {
+test("Admin navigation contains no duplicate areas", () => {
   const ids = getNavigation(admin).map((item) => item.id);
 
-  assert.equal(ids.includes("reports"), false);
-  assert.equal(ids.includes("users-access"), false);
-  assert.equal(ids.includes("configuration"), false);
-  assert.equal(ids.includes("audit"), false);
-});
-
-test("read permission does not imply approval permission", () => {
-  assert.equal(hasPermission(admin, "claims.read.scope"), true);
-  assert.equal(hasPermission(admin, "claims.approve.scope"), false);
+  assert.deepEqual(ids, ["overview", "work", "submissions", "accounts", "audit", "profile"]);
+  assert.equal(new Set(ids).size, ids.length);
 });
 
 test("navigation uses stable production-style paths", () => {
   assert.equal(getNavigationPath("overview", admin), "/dashboard");
-  assert.equal(getNavigationPath("projects", admin), "/projects");
+  assert.equal(getNavigationPath("submissions", admin), "/submissions");
   assert.equal(getNavigationPath("configuration", admin), null);
 });
 
 test("direct routes enforce role and permission visibility", () => {
   assert.deepEqual(resolveRoute("/reports", admin), { kind: "not-found" });
-  assert.deepEqual(resolveRoute("/admin", admin), { kind: "forbidden" });
-  assert.deepEqual(resolveRoute("/settings", admin), { kind: "forbidden" });
+  assert.deepEqual(resolveRoute("/admin", admin), { kind: "not-found" });
+  assert.deepEqual(resolveRoute("/settings", admin), { kind: "not-found" });
   assert.deepEqual(resolveRoute("/missing", admin), { kind: "not-found" });
+});
+
+test("User navigation excludes admin-only areas and redirects to work", () => {
+  const user: Principal = { ...admin, id: "demo-user", role: "USER" };
+
+  assert.deepEqual(getNavigation(user).map((item) => item.id), ["work", "submissions", "profile"]);
+  assert.deepEqual(resolveRoute("/dashboard", user), { kind: "forbidden" });
+  assert.deepEqual(resolveRoute("/", user), { kind: "redirect", path: "/work" });
 });
 
 test("root and login redirect authenticated users to dashboard", () => {

@@ -3,9 +3,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-workpilot}
+      POSTGRES_DB: ${POSTGRES_DB:-pacd_dashboard}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_USER: ${POSTGRES_USER:-workpilot}
+      POSTGRES_USER: ${POSTGRES_USER:-pacd_dashboard}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     healthcheck:
@@ -14,7 +14,7 @@ services:
       timeout: 3s
       retries: 15
     volumes:
-      - workpilot_postgres:/var/lib/postgresql/data
+      - pacd_dashboard_postgres:/var/lib/postgresql/data
 
 volumes:
-  workpilot_postgres:
+  pacd_dashboard_postgres:

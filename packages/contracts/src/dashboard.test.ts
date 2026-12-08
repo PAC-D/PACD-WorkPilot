@@ -1,25 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { permissionSchema, principalSchema, roleSchema } from "./dashboard.ts";
+import { principalSchema, roleSchema } from "./dashboard.ts";
 
-test("accepts only the three contracted roles", () => {
+test("accepts only the two contracted roles", () => {
   assert.equal(roleSchema.safeParse("USER").success, true);
   assert.equal(roleSchema.safeParse("ADMIN").success, true);
-  assert.equal(roleSchema.safeParse("SUPER_ADMIN").success, true);
+  assert.equal(roleSchema.safeParse("SUPER_ADMIN").success, false);
   assert.equal(roleSchema.safeParse("MANAGER").success, false);
 });
 
-test("rejects invented permissions", () => {
-  assert.equal(permissionSchema.safeParse("claims.approve.any").success, false);
-});
-
-test("requires an explicit permission list on the principal", () => {
+test("principal rejects removed permission and department fields", () => {
   const result = principalSchema.safeParse({
     id: "demo-user",
     displayName: "Demo User",
     employeeCode: "EMP-001",
-    department: "Operations",
+    permissions: ["claims.approve.scope"],
     role: "USER",
     policyVersion: 1,
   });

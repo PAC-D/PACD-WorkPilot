@@ -1,13 +1,13 @@
 # Operational runbook (baseline)
 
 ## User onboarding
-In a hosted environment, Super Admin uses user management to create an account with a unique username/employee code and role, supplies a one-time Cognito password, and hands it to the user through an approved private channel. Cognito delivery is suppressed and forces a replacement password at first login. Local development uses fictional selectable identities and no passwords. No shared admin passwords. Privileged role grants require reason and audit.
+In a hosted environment, an Admin uses user management to create an account with a unique username/employee code and role, supplies a one-time Cognito password, and hands it to the user through an approved private channel. Cognito delivery is suppressed and forces a replacement password at first login. Local development uses fictional selectable identities and no passwords. No shared admin passwords.
 
 ## Admin approval incident
 If unauthorized approval suspected: disable account/revoke sessions; preserve audit; inspect claims approval state and transaction records; do not erase history; correct via explicit reversal workflow (future contract) or documented manual financial reconciliation; rotate affected access.
 
-## Live events disconnected
-Show browser connection indicator and manual Refresh. Check the PostgreSQL LISTEN connection, `/api/v1/events` response, Nginx proxy buffering, account grants and outbox notifications. Core CRUD should still work. After reconnect reload active queries once.
+## Stale browser data
+Use manual Refresh, confirm API/database health, and verify navigation, focus, and reconnect reconciliation. The application has no live event transport or recurring timer.
 
 ## Data recovery
 Confirm stage, incident scope and point in time; restore PostgreSQL backup/PITR into a **new** database, run integrity checks, and perform controlled cutover through configuration. Restore private files through the selected storage backup/versioning policy and test document references. Never blindly overwrite production.
