@@ -139,7 +139,7 @@ POST   /api/v1/submissions
 PATCH  /api/v1/submissions/:id/resubmit
 POST   /api/v1/submissions/:id/decision         ADMIN
 POST   /api/v1/submissions/:id/pay              ADMIN
-GET    /api/v1/overview                         ADMIN
+GET    /api/v1/overview?accountSub=&date=       ADMIN; exact optional filters
 GET    /api/v1/notifications
 PATCH  /api/v1/notifications/:id/read
 DELETE /api/v1/notifications/:id
@@ -155,6 +155,12 @@ GET    /api/v1/audit                            ADMIN; filter by type/person
 ```
 
 List endpoints default to 20 and cap at 100. Opaque signed cursors bind the viewer and query identity.
+
+Overview defaults to the current `Asia/Dhaka` date. It keeps every currently
+`DOING` work item visible until completion, reports total accumulated active
+time, and selects `TODO` work scheduled for that date. Its compact UI filter
+submits an exact active account and/or one ISO approximate-due date to the
+indexed server query.
 
 ## Authentication and files
 

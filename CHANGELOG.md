@@ -1,5 +1,45 @@
 # Changelog
 
+## 2026-12-08 - Clean local data and resilient audit errors
+
+- Corrected retained submission audit classification by falling back to the append-only audit snapshot when the live claim or request no longer exists.
+- Excluded unsupported historical audit entity types from the bounded audit response instead of violating the shared response schema.
+- Added centralized client response parsing so malformed or unreadable responses show concise recovery guidance rather than raw Zod diagnostics.
+- Added an integration regression for retained claim audit rows and reset local application data to one fresh `Local Admin` account.
+
+## 2026-12-08 - Indexed daily Overview filters and surface corrections
+
+- Replaced the always-visible Overview controls with a compact table-header filter popover for one active user and one exact date.
+- Made the default Overview use the current Dhaka date while carrying all unfinished `DOING` work forward and preserving total accumulated active time.
+- Added validated `accountSub`/`date` Overview query parameters and forward migration `0004_overview_filters.sql` with the matching account/status/date index.
+- Removed the custom Add Claim tooltip that could overlap the Claims & Requests toolbar.
+- Made cards solid white and changed floating-label cutouts to inherit the exact local surface color across cards, dialogs, popovers, and the canvas.
+- Updated contracts, authorization/integration tests, product/API/data/UI/acceptance documentation, and the changelog.
+
+## 2026-12-08 - Responsive toolbar and dialog corrections
+
+- Added Admin Overview search with inclusive approximate-due-date filtering for the currently authorized team-work result.
+- Moved the My Work assignee selector into the top-right page actions, gave search the full toolbar row, and reduced initial Notes height to match adjacent create-work controls.
+- Locked Claims & Requests search/status and Audit search/activity/person into responsive grids that fill available width evenly and stack on narrow screens.
+- Made dialogs solid white so floating-label cutouts match their background exactly and improved page-header wrapping for small screens.
+- Updated product, UI, acceptance, and changelog documentation. No API contract, authorization rule, dependency, or migration changed.
+
+## 2026-12-08 - Minimal stroked control refinement
+
+- Replaced rounded, shadowed search, input, date, and dropdown treatments with thin stroked controls, 4px corners, and shadow-free surfaces.
+- Added consistent floating outline labels to shared form fields and date/month controls based on the approved reference.
+- Reduced card and dialog corner radii, removed card hover elevation and topbar/control shadows, and retained restrained elevation only for transient overlays.
+- Updated the canonical UI design rules. No behavior, API contract, dependency, or migration changed.
+
+## 2026-12-08 - Compact deep-navy glass design system
+
+- Established one standalone Deep Navy Glass Workspace system across the shell and functional pages with canonical color, surface, radius, shadow, typography, spacing, density, and motion tokens.
+- Deepened the navigation palette, added restrained frosted surfaces, standardized 36px controls and 44px table rows, tightened page gutters, and made the desktop sidebar collapsible.
+- Added the shared compact `SearchField` and consistent search/filter toolbars for work, claims/requests, team, and audit without adding an API or recurring fetch.
+- Reworked work into an expandable two-level tree with compact inheritance cues, truncated secondary notes, automatic search reveal, and dialog-based creation/editing.
+- Moved account creation into a dialog, kept tables as the primary workspace, refined notification/dialog surfaces, and preserved reduced-motion and accessible focus behavior.
+- Updated the canonical UI design system, closed the deferred-redesign decision, and refreshed the repository status. No API contract, authorization rule, dependency, or database migration changed.
+
 ## 2026-12-08 - Topbar notifications and creator/assignee work rules
 
 - Moved notifications from sidebar navigation into a topbar bell with a red unread count, scrollable history, recipient-owned read/delete actions, and exact work/submission navigation.

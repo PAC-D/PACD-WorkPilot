@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import type {
   AccountRecord, AuditEntry, AuditFilterType, CreateAccountInput, CreateSubmissionInput, CreateWorkInput,
-  Notification, Overview, PaySubmissionInput, Principal, Submission, SubmissionDecisionInput,
+  Notification, Overview, OverviewFilter, PaySubmissionInput, Principal, Submission, SubmissionDecisionInput,
   UpdateAccountInput, UpdateOwnProfileInput, UpdateWorkInput, WorkItem,
 } from "@pacd/contracts";
 import type { Pool, PoolClient } from "pg";
@@ -445,7 +445,7 @@ export class DashboardService {
     return { id };
   }
 
-  async overview(actor: Principal): Promise<Overview> {
+  async overview(actor: Principal, filter: OverviewFilter = {}): Promise<Overview> {
     requireAdmin(actor);
     const counts = await this.pool.query<{ approved: string; claims: string; requests: string }>(`SELECT
       count(*) FILTER (WHERE kind='CLAIM' AND status='PENDING')::text claims,
@@ -456,16 +456,20 @@ export class DashboardService {
     }>(`SELECT a.account_sub,a.display_name,
       COALESCE((SELECT jsonb_agg(row_to_json(x) ORDER BY x.updated_at DESC) FROM (
         SELECT w.*,a.display_name assignee_name,(SELECT p.title FROM work p WHERE p.work_id=w.parent_id) parent_title,'0' child_count,'0' completed_child_count
-        FROM work w WHERE w.assignee_sub=a.account_sub AND w.status='DOING' ORDER BY w.updated_at DESC LIMIT 20
+        FROM work w WHERE w.assignee_sub=a.account_sub AND w.status='DOING'
+          AND ($3::boolean=false OR w.due_date=COALESCE($2::date,(now() AT TIME ZONE 'Asia/Dhaka')::date))
+        ORDER BY w.updated_at DESC LIMIT 20
       ) x),'[]'::jsonb) doing,
       (SELECT row_to_json(x) FROM (
         SELECT w.*,a.display_name assignee_name,(SELECT p.title FROM work p WHERE p.work_id=w.parent_id) parent_title,'0' child_count,'0' completed_child_count
         FROM work w WHERE w.assignee_sub=a.account_sub AND w.status='TODO'
+          AND w.due_date=COALESCE($2::date,(now() AT TIME ZONE 'Asia/Dhaka')::date)
         ORDER BY w.due_date,w.created_at,w.work_id LIMIT 1
       ) x) upcoming,
       (SELECT count(*) FROM submissions s WHERE s.user_sub=a.account_sub AND s.kind='CLAIM' AND s.status='PENDING')::text pending_claims,
       (SELECT count(*) FROM submissions s WHERE s.user_sub=a.account_sub AND s.kind='REQUEST' AND s.status='PENDING')::text pending_requests
-      FROM accounts a WHERE a.active=true ORDER BY a.display_name,a.account_sub LIMIT 100`);
+      FROM accounts a WHERE a.active=true AND ($1::text IS NULL OR a.account_sub=$1)
+      ORDER BY a.display_name,a.account_sub LIMIT 100`, [filter.accountSub ?? null, filter.date ?? null, Boolean(filter.date)]);
     const count = counts.rows[0]!;
     return {
       approvedClaimsAwaitingPayment: Number(count.approved), pendingClaims: Number(count.claims), pendingRequests: Number(count.requests),
@@ -483,16 +487,19 @@ export class DashboardService {
       action: string; activity_type: AuditFilterType; actor_name: string; actor_sub: string; audit_id: string; entity_id: string; entity_type: string;
       occurred_at: Date; reason: string | null;
     }>(`SELECT l.*,a.display_name actor_name,
-      CASE WHEN l.entity_type='SUBMISSION' THEN s.kind ELSE l.entity_type END activity_type
+      CASE WHEN l.entity_type='SUBMISSION'
+        THEN COALESCE(s.kind,l.new_state->>'kind',l.old_state->>'kind')
+        ELSE l.entity_type END activity_type
       FROM audit_log l JOIN accounts a ON a.account_sub=l.actor_sub
       LEFT JOIN submissions s ON l.entity_type='SUBMISSION' AND s.submission_id::text=l.entity_id
-      WHERE l.entity_type<>'NOTIFICATION'
+      WHERE l.entity_type IN ('WORK','ACCOUNT','FILE','SUBMISSION')
+      AND (l.entity_type<>'SUBMISSION' OR COALESCE(s.kind,l.new_state->>'kind',l.old_state->>'kind') IN ('CLAIM','REQUEST'))
       AND l.action IN ('account.seeded','account.created','account.updated','account.deleted','account.profile_updated',
         'work.created','work.updated','work.deleted','submission.created','submission.resubmitted','submission.decided','submission.paid','file.finalized')
       AND ($1::timestamptz IS NULL OR (l.occurred_at,l.audit_id)<($1::timestamptz,$2::uuid))
       AND ($3::text IS NULL OR ($3='WORK' AND l.entity_type='WORK') OR ($3='ACCOUNT' AND l.entity_type='ACCOUNT')
         OR ($3='FILE' AND l.entity_type='FILE') OR ($3 IN ('CLAIM','REQUEST') AND l.entity_type='SUBMISSION'
-          AND EXISTS(SELECT 1 FROM submissions s WHERE s.submission_id::text=l.entity_id AND s.kind=$3)))
+          AND COALESCE(s.kind,l.new_state->>'kind',l.old_state->>'kind')=$3))
       AND ($4::text IS NULL OR l.actor_sub=$4)
       ORDER BY l.occurred_at DESC,l.audit_id DESC LIMIT $5`,
     [sort?.[0] ?? null, sort?.[1] ?? null, type ?? null, actorSub ?? null, limit + 1]);

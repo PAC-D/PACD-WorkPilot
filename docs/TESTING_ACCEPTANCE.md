@@ -26,5 +26,11 @@ Critical cases:
 20. Work list order remains creation-stable after updates, and parent completion fails until every child is done.
 21. Notification read/delete operations reject another recipient and an owned notification opens its exact work or submission target.
 22. Validation responses surface the first field-specific message instead of only a generic submission error.
+23. Compact search/filter toolbars remain keyboard accessible, clearable, and limited to the current authorized bounded result set.
+24. Work parent collapse/search preserves hierarchy, reveals matching children, and exact-notification navigation expands a hidden target.
+25. Sidebar, dialogs, menus, and surface entrance motion respect reduced-motion preferences and retain visible keyboard focus.
+26. Overview defaults to Dhaka today, carries every current `DOING` item with total active time, and applies exact account/date filters server-side through the matching index without interval polling.
+27. Work, submission, and audit toolbars use their intended single-row desktop grids and stack without page overflow on narrow screens.
+28. Retained claim/request audit entries remain correctly classified after their live submission is removed, and response-schema failures show a concise retry message rather than raw validation data.
 
 Release gates: lint, typecheck, unit tests, integration tests, browser tests, build, dependency audit, accessibility audit, restore test, and deployment smoke test.

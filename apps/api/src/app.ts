@@ -1,6 +1,7 @@
 import {
   auditFilterTypeSchema, createAccountInputSchema, createHostedDashboardAccountInputSchema, createSubmissionInputSchema,
   createWorkInputSchema, paySubmissionInputSchema, resubmitSubmissionInputSchema,
+  overviewFilterSchema,
   submissionDecisionInputSchema, updateAccountInputSchema, updateOwnProfileInputSchema, updateWorkInputSchema,
   uploadIntentSchema, type AccountRecord, type CreateAccountInput, type CreateHostedDashboardAccountInput,
   type Principal,
@@ -145,7 +146,9 @@ export function createApi(dependencies: ApiDependencies) {
     });
     app.get("/api/v1/overview", async (context) => {
       const actor = await authenticate(context.req.raw); if (!actor) return unauthenticated(context);
-      return context.json({ data: await platform.overview(actor) });
+      const parsed = overviewFilterSchema.safeParse({ accountSub: context.req.query("accountSub") || undefined, date: context.req.query("date") || undefined });
+      if (!parsed.success) return invalid(context, parsed.error.flatten());
+      return context.json({ data: await platform.overview(actor, parsed.data) });
     });
     app.get("/api/v1/audit", async (context) => {
       const actor = await authenticate(context.req.raw); if (!actor) return unauthenticated(context);

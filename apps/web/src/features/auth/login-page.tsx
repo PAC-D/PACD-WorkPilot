@@ -89,7 +89,7 @@ export function HostedLoginPage({ error, isPending, needsNewPassword, onComplete
       {validationError || error ? <p className="login-error" role="alert">{validationError ?? error}</p> : null}
       <button className="login-submit" disabled={isPending} type="submit"><span>{isPending ? "Updating..." : "Set password and continue"}</span><ArrowRight aria-hidden="true" size={18}/></button>
     </form> : <form className="login-form" onSubmit={submitSignIn}>
-      <label className="login-label">Username<input autoComplete="username" className="login-input" name="username" required/></label>
+      <label className="login-label"><span>Username</span><input autoComplete="username" className="login-input" name="username" required/></label>
       <PasswordField autoComplete="current-password" label="Password" name="password" onToggle={() => setPasswordVisible((visible) => !visible)} visible={passwordVisible}/>
       {validationError || error ? <p className="login-error" role="alert">{validationError ?? error}</p> : null}
       <button className="login-submit" disabled={isPending} type="submit"><span>{isPending ? "Signing in..." : "Sign in"}</span><ArrowRight aria-hidden="true" size={18}/></button>

@@ -2,7 +2,7 @@ import {
   accountRecordSchema, auditEntrySchema, coreListResponseSchema, fileRecordSchema, notificationSchema,
   overviewSchema, principalSchema, submissionSchema, uploadAuthorizationSchema, workItemSchema,
   type AuditFilterType, type CreateAccountInput, type CreateSubmissionInput, type CreateWorkInput,
-  type PaySubmissionInput, type Principal, type SubmissionDecisionInput, type UpdateAccountInput,
+  type OverviewFilter, type PaySubmissionInput, type Principal, type SubmissionDecisionInput, type UpdateAccountInput,
   type UpdateOwnProfileInput, type UpdateWorkInput,
 } from "@pacd/contracts";
 import { z } from "zod";
@@ -16,6 +16,14 @@ export const fileUploadsEnabled = authMode === "local" || import.meta.env.VITE_F
 export class ApiError extends Error {
   readonly status: number;
   constructor(status: number, message: string) { super(message); this.status = status; }
+}
+
+function parsePayload<T>(schema: z.ZodType<T>, value: unknown): T {
+  const parsed = schema.safeParse(value);
+  if (!parsed.success) {
+    throw new ApiError(502, "The server returned data in an unexpected format. Refresh the page and try again.");
+  }
+  return parsed.data;
 }
 
 function localIdentity(): string | null { return sessionStorage.getItem(identityKey); }
@@ -33,7 +41,9 @@ async function request(path: string, init: RequestInit = {}): Promise<unknown> {
   let response: Response;
   try { response = await fetch(`${apiBase}${path}`, { ...init, headers }); }
   catch { throw new ApiError(0, `Cannot reach the PACD Dashboard API at ${apiBase}. Check the server connection, then retry.`); }
-  const body = await response.json() as unknown;
+  let body: unknown;
+  try { body = await response.json() as unknown; }
+  catch { throw new ApiError(response.status || 502, "The server returned an unreadable response. Refresh the page and try again."); }
   if (!response.ok) {
     const parsed = z.object({ error: z.object({
       details: z.object({ fieldErrors: z.record(z.string(), z.array(z.string())).optional(), formErrors: z.array(z.string()).optional() }).optional(),
@@ -54,40 +64,40 @@ async function write<T>(path: string, input: unknown, schema: z.ZodType<T>, meth
     body: input === undefined ? undefined : JSON.stringify(input),
     headers: { "Idempotency-Key": crypto.randomUUID() }, method,
   });
-  return z.object({ data: schema }).parse(body).data;
+  return parsePayload(z.object({ data: schema }), body).data;
 }
 
 const identitySchema = z.object({ displayName: z.string(), employeeCode: z.string(), id: z.string(), role: z.enum(["USER", "ADMIN"]), username: z.string() });
 
 export const apiClient = {
   clearIdentity(): void { sessionStorage.removeItem(identityKey); },
-  async listIdentities() { return z.object({ data: z.array(identitySchema) }).parse(await request("/development/identities")).data; },
+  async listIdentities() { return parsePayload(z.object({ data: z.array(identitySchema) }), await request("/development/identities")).data; },
   async signInLocal(id: string): Promise<Principal> {
     sessionStorage.setItem(identityKey, id);
     try { return await this.me(); } catch (error) { this.clearIdentity(); throw error; }
   },
-  async me() { return z.object({ data: principalSchema }).parse(await request("/me")).data; },
+  async me() { return parsePayload(z.object({ data: principalSchema }), await request("/me")).data; },
   updateOwnProfile(input: UpdateOwnProfileInput) { return write("/me", input, principalSchema, "PATCH"); },
 
   async accounts(cursor?: string | null) {
-    return coreListResponseSchema(accountRecordSchema).parse(await request(`/accounts?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
+    return parsePayload(coreListResponseSchema(accountRecordSchema), await request(`/accounts?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
   },
   createAccount(input: CreateAccountInput) { return write("/accounts", input, accountRecordSchema); },
   updateAccount(id: string, input: UpdateAccountInput) { return write(`/accounts/${encodeURIComponent(id)}`, input, accountRecordSchema, "PATCH"); },
   deleteAccount(id: string) { return write(`/accounts/${encodeURIComponent(id)}`, undefined, z.object({ id: z.string() }), "DELETE"); },
 
   async workMine(cursor?: string | null) {
-    return coreListResponseSchema(workItemSchema).parse(await request(`/work/mine?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
+    return parsePayload(coreListResponseSchema(workItemSchema), await request(`/work/mine?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
   },
   async workByEmployee(accountSub: string, cursor?: string | null) {
-    return coreListResponseSchema(workItemSchema).parse(await request(`/work/by-employee/${encodeURIComponent(accountSub)}?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
+    return parsePayload(coreListResponseSchema(workItemSchema), await request(`/work/by-employee/${encodeURIComponent(accountSub)}?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
   },
   createWork(input: CreateWorkInput) { return write("/work", input, workItemSchema); },
   updateWork(id: string, input: UpdateWorkInput) { return write(`/work/${encodeURIComponent(id)}`, input, workItemSchema, "PATCH"); },
   deleteWork(id: string) { return write(`/work/${encodeURIComponent(id)}`, undefined, z.object({ id: z.string().uuid() }), "DELETE"); },
 
   async submissions(cursor?: string | null) {
-    return coreListResponseSchema(submissionSchema).parse(await request(`/submissions?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
+    return parsePayload(coreListResponseSchema(submissionSchema), await request(`/submissions?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
   },
   createSubmission(input: CreateSubmissionInput) { return write("/submissions", input, submissionSchema); },
   resubmitSubmission(id: string, version: number) { return write(`/submissions/${encodeURIComponent(id)}/resubmit`, { version }, submissionSchema, "PATCH"); },
@@ -95,17 +105,22 @@ export const apiClient = {
   paySubmission(id: string, input: PaySubmissionInput) { return write(`/submissions/${encodeURIComponent(id)}/pay`, input, submissionSchema); },
 
   async notifications(cursor?: string | null) {
-    return coreListResponseSchema(notificationSchema).parse(await request(`/notifications?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
+    return parsePayload(coreListResponseSchema(notificationSchema), await request(`/notifications?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
   },
   deleteNotification(id: string) { return write(`/notifications/${encodeURIComponent(id)}`, undefined, z.object({ id: z.string().uuid() }), "DELETE"); },
   markNotificationRead(id: string) { return write(`/notifications/${encodeURIComponent(id)}/read`, undefined, z.object({ id: z.string().uuid() }), "PATCH"); },
-  async overview() { return z.object({ data: overviewSchema }).parse(await request("/overview")).data; },
+  async overview(filters: OverviewFilter = {}) {
+    const query = new URLSearchParams();
+    if (filters.accountSub) query.set("accountSub", filters.accountSub);
+    if (filters.date) query.set("date", filters.date);
+    return parsePayload(z.object({ data: overviewSchema }), await request(`/overview${query.size ? `?${query.toString()}` : ""}`)).data;
+  },
   async audit(filters: { actorSub?: string; cursor?: string | null; type?: AuditFilterType } = {}) {
     const query = new URLSearchParams({ limit: "100" });
     if (filters.cursor) query.set("cursor", filters.cursor);
     if (filters.type) query.set("type", filters.type);
     if (filters.actorSub) query.set("actorSub", filters.actorSub);
-    return coreListResponseSchema(auditEntrySchema).parse(await request(`/audit?${query.toString()}`));
+    return parsePayload(coreListResponseSchema(auditEntrySchema), await request(`/audit?${query.toString()}`));
   },
 
   async uploadSubmissionFile(submissionId: string, file: File) {
@@ -117,6 +132,6 @@ export const apiClient = {
     return write(`/files/${encodeURIComponent(authorization.file.id)}/finalize`, undefined, fileRecordSchema);
   },
   async downloadFile(id: string) {
-    return z.object({ data: z.object({ expiresAt: z.string().datetime(), url: z.string().url() }) }).parse(await request(`/files/${encodeURIComponent(id)}/download`)).data;
+    return parsePayload(z.object({ data: z.object({ expiresAt: z.string().datetime(), url: z.string().url() }) }), await request(`/files/${encodeURIComponent(id)}/download`)).data;
   },
 };

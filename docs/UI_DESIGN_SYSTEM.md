@@ -1,18 +1,36 @@
 # UI design system
 
-The frontend redesign is deferred. Existing shared tokens and accessible components remain the only approved visual foundation.
+PACD Dashboard uses one compact **Deep Navy Glass Workspace** system across authentication and every functional page. Module-specific palettes, spacing, typography, controls, tables, or surface treatments are prohibited.
 
-Preserve the locked navy palette, Inter/system font stack, 4/8px spacing, accessible focus, reduced motion, and shared `AppShell`, `DataTable`, pagination, `MonthPicker`, file uploader, form controls, dialogs, status badges, and empty/loading states.
+## Tokens and density
 
-Future navigation:
+- Structural navy tokens are `#020b18`, `#061426`, `#0b2038`, `#123a63`, and accent `#3676b8`; light navy is `#e7f0fa`.
+- Canvas is `#eef3f8`; translucent surfaces use shared `--surface` and `--surface-strong` tokens with cool translucent borders.
+- Inter/system remains the font stack. Caption, label, body, section, page, and metric sizes come only from `packages/ui/src/tokens.css`.
+- Spacing follows the 4/8px grid. Standard controls are 36–40px high, table rows target 44px, surface radius is 6px, and control radius is 4px.
+- Search, text, date, and select controls use thin stroked outlines without shadows. Labeled form controls use a compact floating label that interrupts the outline, matching the approved reference.
+- Glass is restrained to the shell, cards, menus, and dialogs. Cards are flat, minimally rounded stroked surfaces without elevation; only transient overlays may use a restrained shadow.
+- Motion is purposeful: 140ms controls, 190ms surfaces, and 220ms dialogs. Reduced-motion preferences disable entrance motion.
+
+Use the shared `AppShell`, `Card`, `DataTable`, `SearchField`, pagination, `MonthPicker`, file uploader, form controls, dialogs, status badges, and empty/loading states. Search and filter controls share one compact toolbar treatment. No module may introduce its own tokens, polling, authorization assumptions, or duplicate shared components.
+
+## Navigation and shell
 
 - User: My Work, Claims & Requests, Profile; notifications and help live in the topbar.
 - Admin: Overview, My Work, Claims & Requests, Team, Audit, Profile; notifications and help live in the topbar.
+- The desktop sidebar may collapse to an icon rail. The topbar remains sticky and frosted. Main content uses the shared maximum width and responsive gutters.
+- Production assets and links use the `/pacd-dashboard/` prefix. The title is **PACD Dashboard**.
 
-Production assets and links use the `/pacd-dashboard/` prefix. The title is **PACD Dashboard**. No module may introduce its own tokens, polling, authorization assumptions, or duplicate shared components.
+## Functional presentation
 
-Audit tables use shared status badges for Work, Claim, Request, Account, and Document activity types; optional notes render as `-` when absent. Profile screens render immutable identity data as text and reserve form controls for fields the current user can actually edit.
+Audit tables use shared status badges for Work, Claim, Request, Account, and Document activity types; optional notes render as `-` when absent. Profile screens render immutable identity data as text and reserve form controls for fields the current user can edit.
 
 The notification bell uses a red unread count, opens a bounded scrollable menu, and routes selected items to the exact entity. Work status uses a labeled select for the assignee; creator-only editing uses a dialog and never changes table order.
 
-Claims & Requests keeps history as the primary page content. Creation opens from a circular, accessible Add new action into the shared dialog; the action uses the light navy surface token at rest, changes to navy with a white icon on hover, and exposes an `Add new` hover/focus tooltip.
+Work uses an expandable two-level tree table. Parent chevrons collapse direct children, child rows retain visible inheritance, and search reveals matching parents and children. Creation and editing use dialogs so the table remains the primary workspace.
+
+Overview keeps the daily table unobstructed and places a Filter action at the right side of its header. The action opens a compact white popover containing exact User and Date fields plus Clear and Filter actions. My Work keeps the Admin assignee selector in the page action area and dedicates the toolbar row to full-width search. Claims/Requests keeps search and status on one desktop row. Audit distributes search, activity, and person controls evenly with the same outer margins. These toolbars stack without horizontal page overflow on narrow screens.
+
+Dialogs use a solid white surface, and floating-label cutouts use that exact white background. Create-work Notes starts at the same height as adjacent controls and remains vertically resizable.
+
+Claims & Requests keeps history as the primary content. Creation opens from a circular, accessible Add new action into the shared dialog; the action uses the light navy surface token at rest, changes to navy with a white icon on hover, and uses only its accessible label/native title so no custom tooltip can overlap the toolbar.

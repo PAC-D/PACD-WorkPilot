@@ -11,4 +11,3 @@ Do not invent answers for these items.
 | Request category additions | Require contract change; `OTHER` is submission-specific |
 | Hosted backup schedule/retention | Restore-tested logical backup required before launch |
 | Production URL cutover | Intended `/pacd-dashboard/`; coordinate host Nginx and repository rename before deploy |
-| UI redesign | Deferred while backend functionality is implemented |

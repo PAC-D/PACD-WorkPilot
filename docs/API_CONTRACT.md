@@ -31,7 +31,7 @@ Base URL: `/api/v1`; intended hosted prefix: `/pacd-dashboard/api/v1`. UTF-8 JSO
 | GET | `/notifications` | recipient only |
 | PATCH | `/notifications/:id/read` | recipient only; intentionally not audited |
 | DELETE | `/notifications/:id` | recipient only; intentionally not audited |
-| GET | `/overview` | Admin |
+| GET | `/overview?accountSub=&date=` | Admin; optional exact active account and ISO approximate-due date |
 | POST | `/files/presign-upload` | owner of pending submission |
 | POST | `/files/:id/finalize` | owner |
 | GET | `/files/:id/download` | owner or Admin |
@@ -39,6 +39,11 @@ Base URL: `/api/v1`; intended hosted prefix: `/pacd-dashboard/api/v1`. UTF-8 JSO
 
 Work creation requires `dueDate`. Work updates require `dueDateChangeReason` when the stored approximate date changes. Work records include accumulated `activeSeconds`, nullable `doingStartedAt`, and nullable `parentTitle`. Validation errors include field-specific messages suitable for direct form feedback.
 
+Overview without `date` uses the current `Asia/Dhaka` date, returns all currently `DOING` items regardless of their due date, and selects the next `TODO` item due today. An explicit `date` applies an exact due-date match to both states. `accountSub` uses exact active-account matching. Both filters are server-validated and use the declared Overview index.
+
 Audit records include a derived `activityType` of `WORK`, `CLAIM`, `REQUEST`, `ACCOUNT`, or `FILE`; it is presentation metadata derived from the authorized audit entity and does not add a database column.
+For retained submission audit rows, claim/request classification falls back to the immutable audit state snapshot when the live submission no longer exists. Unsupported historical entity types are omitted rather than returned as an invalid contract value.
+
+The web client converts malformed or unreadable successful responses into a concise retry message. Raw schema-validation diagnostics are never rendered to users.
 
 No project, separate claim/request, event-stream, pulse, grant, department, or scope endpoint exists.

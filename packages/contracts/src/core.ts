@@ -187,6 +187,12 @@ export type AuditEntry = z.infer<typeof auditEntrySchema>;
 export const auditFilterTypeSchema = z.enum(["WORK", "CLAIM", "REQUEST", "ACCOUNT", "FILE"]);
 export type AuditFilterType = z.infer<typeof auditFilterTypeSchema>;
 
+export const overviewFilterSchema = z.object({
+  accountSub: z.string().trim().min(1).optional(),
+  date: z.string().date().optional(),
+}).strict();
+export type OverviewFilter = z.infer<typeof overviewFilterSchema>;
+
 export const overviewSchema = z.object({
   approvedClaimsAwaitingPayment: z.number().int().nonnegative(),
   employees: z.array(z.object({

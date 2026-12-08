@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { auditEntrySchema, createAccountInputSchema, createSubmissionInputSchema, createWorkInputSchema, submissionDecisionInputSchema } from "./core.ts";
+import { auditEntrySchema, createAccountInputSchema, createSubmissionInputSchema, createWorkInputSchema, overviewFilterSchema, submissionDecisionInputSchema } from "./core.ts";
 
 const id = "11111111-1111-4111-8111-111111111111";
 
@@ -44,4 +44,10 @@ test("audit activity type distinguishes claim and request presentation", () => {
     entityType: "SUBMISSION", id, occurredAt: "2026-12-06T10:00:00.000Z", reason: null };
   assert.equal(auditEntrySchema.safeParse({ ...base, activityType: "CLAIM" }).success, true);
   assert.equal(auditEntrySchema.safeParse({ ...base, activityType: "SUBMISSION" }).success, false);
+});
+
+test("overview filters accept one account and exact ISO date", () => {
+  assert.equal(overviewFilterSchema.safeParse({ accountSub: "user-1", date: "2026-12-08" }).success, true);
+  assert.equal(overviewFilterSchema.safeParse({ date: "12/08/2026" }).success, false);
+  assert.equal(overviewFilterSchema.safeParse({ from: "2026-12-01", to: "2026-12-08" }).success, false);
 });

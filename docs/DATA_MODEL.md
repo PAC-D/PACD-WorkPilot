@@ -1,6 +1,6 @@
 # PostgreSQL data model and access patterns
 
-ADR-0008 authorizes the fresh pre-launch baseline in `apps/api/migrations/0001_baseline.sql`. `0002_functional_refinements.sql` is the first forward migration.
+ADR-0008 authorizes the fresh pre-launch baseline in `apps/api/migrations/0001_baseline.sql`. Later numbered files are immutable forward migrations.
 
 ## Tables
 
@@ -17,6 +17,7 @@ ADR-0008 authorizes the fresh pre-launch baseline in `apps/api/migrations/0001_b
 | Query | Index/order | Bound |
 |---|---|---|
 | Work for assignee | `(assignee_sub,created_at,work_id)` | stable keyset page; 20 default, 100 max |
+| Overview work filter | `(assignee_sub,status,due_date,updated_at DESC,work_id DESC)` | exact account/date; 20 active items per person, 100 people max |
 | Subwork | `(parent_id,created_at,work_id)` | parent tree only |
 | Own/admin submissions | `(user_sub,created_at DESC,submission_id DESC)` | keyset page |
 | Approval queues | `(status,created_at,submission_id)` | keyset page |

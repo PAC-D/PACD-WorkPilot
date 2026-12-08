@@ -2,7 +2,7 @@
 
 PACD Dashboard is a small internal application for at most 10 active PACD accounts. It combines assigned work, expense claims, internal requests, and private notifications in one application.
 
-Status: functional backend rebuild in progress. The fresh pre-launch baseline is defined in [RevisedReadme.md](RevisedReadme.md) and accepted by [ADR-0008](docs/adr/0008-pacd-dashboard-fresh-baseline.md). The current frontend is retained only as a compiling transition surface and has not yet been redesigned for the new API.
+Status: functional pre-launch implementation in progress. The baseline is defined in [RevisedReadme.md](RevisedReadme.md) and accepted by [ADR-0008](docs/adr/0008-pacd-dashboard-fresh-baseline.md). The frontend uses the approved compact Deep Navy Glass Workspace design system.
 
 ## Functional baseline
 

@@ -4,6 +4,7 @@ import test from "node:test";
 import type { Principal } from "@pacd/contracts";
 
 import { createApi } from "../app.ts";
+import type { DashboardService } from "../modules/dashboard-service.ts";
 
 const principal: Principal = {
   displayName: "Test User",
@@ -16,8 +17,8 @@ const principal: Principal = {
   version: 1,
 };
 
-function testApi(authenticate: () => Promise<Principal | null>) {
-  return createApi({ authenticate, webOrigin: "http://127.0.0.1:5173" });
+function testApi(authenticate: () => Promise<Principal | null>, platform?: DashboardService) {
+  return createApi({ authenticate, platform, webOrigin: "http://127.0.0.1:5173" });
 }
 
 test("GET /me returns the authenticated principal", async () => {
@@ -47,4 +48,13 @@ test("local browser origin and identity header pass CORS preflight", async () =>
   assert.equal(response.headers.get("access-control-allow-origin"), "http://127.0.0.1:5173");
   assert.match(response.headers.get("access-control-allow-headers") ?? "", /X-PACD-Dashboard-Local-User/i);
   assert.match(response.headers.get("access-control-allow-headers") ?? "", /Authorization/i);
+});
+
+test("GET /overview rejects a non-ISO date before querying data", async () => {
+  const platform = {} as unknown as DashboardService;
+  const response = await testApi(async () => principal, platform).request("/api/v1/overview?date=12%2F08%2F2026");
+  const body = await response.json() as { error: { code: string; details: unknown } };
+  assert.equal(response.status, 400);
+  assert.equal(body.error.code, "VALIDATION_ERROR");
+  assert.notEqual(body.error.details, null);
 });

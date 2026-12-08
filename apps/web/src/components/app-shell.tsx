@@ -7,6 +7,8 @@ import {
   Gauge,
   Menu,
   CircleHelp,
+  PanelLeftClose,
+  PanelLeftOpen,
   ReceiptText,
   ShieldCheck,
   UserRound,
@@ -47,6 +49,7 @@ export function AppShell({
   principal: Principal;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCompact, setSidebarCompact] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -72,38 +75,40 @@ export function AppShell({
 
   const sidebar = (
     <>
-      <div className="sidebar-brand-section flex h-17 items-center px-4 pr-14 lg:pr-4">
-        <img alt="PACD" className="brand-logo h-auto w-28 max-w-full" src={logoSource} />
+      <div className={`sidebar-brand-section flex h-14 items-center ${sidebarCompact ? "justify-center px-2" : "px-4 pr-14 lg:pr-4"}`}>
+        <img alt="PACD" className={`brand-logo h-auto max-w-full ${sidebarCompact ? "w-10 object-cover object-left" : "w-28"}`} src={logoSource} />
       </div>
       <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 py-4">
-        <p className="type-overline px-2 pb-2 text-white/55">Workspace</p>
+        {!sidebarCompact ? <p className="type-overline px-2 pb-2 text-white/55">Workspace</p> : null}
         <ul className="space-y-1">
           {navigation.map((item) => (
             <li key={item.id}>
               <a
                 aria-current={activePage === item.id ? "page" : undefined}
-                className={`sidebar-nav-link interactive-control type-body flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left font-medium ${activePage === item.id ? "sidebar-nav-link-active text-white" : "text-white/75 hover:text-white"}`}
+                className={`sidebar-nav-link interactive-control type-body flex min-h-9 w-full items-center rounded-[var(--radius-control)] py-1.5 text-left font-medium ${sidebarCompact ? "justify-center px-2" : "gap-3 px-3"} ${activePage === item.id ? "sidebar-nav-link-active text-white" : "text-white/75 hover:text-white"}`}
                 href={item.path}
                 onClick={(event) => followNavigation(event, item.id)}
+                title={sidebarCompact ? item.label : undefined}
               >
                 {icons[item.id]}
-                <span>{item.label}</span>
+                {!sidebarCompact ? <span>{item.label}</span> : <span className="sr-only">{item.label}</span>}
               </a>
             </li>
           ))}
         </ul>
       </nav>
+      <div className="hidden border-t border-white/10 p-3 lg:block"><button className={`sidebar-nav-link interactive-control flex min-h-9 w-full items-center rounded-[var(--radius-control)] text-white/70 hover:text-white ${sidebarCompact ? "justify-center" : "gap-3 px-3"}`} onClick={()=>setSidebarCompact((current)=>!current)} title={sidebarCompact?"Expand sidebar":"Collapse sidebar"} type="button">{sidebarCompact?<PanelLeftOpen aria-hidden="true" size={18}/>:<PanelLeftClose aria-hidden="true" size={18}/>} {!sidebarCompact?<span className="type-body">Collapse</span>:null}</button></div>
     </>
   );
 
   return (
     <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
-      <aside className="app-sidebar fixed inset-y-0 left-0 z-30 hidden w-56 flex-col lg:flex">{sidebar}</aside>
+      <aside className={`app-sidebar fixed inset-y-0 left-0 z-30 hidden flex-col transition-[width] duration-200 lg:flex ${sidebarCompact?"w-16":"w-56"}`}>{sidebar}</aside>
       {mobileOpen ? (
         <div className="fixed inset-0 z-40 lg:hidden">
           <button aria-label="Close navigation" className="absolute inset-0 bg-[var(--navy-950)]/50" onClick={() => setMobileOpen(false)} type="button" />
           <aside className="app-sidebar relative flex h-full w-72 flex-col shadow-xl">
-            <IconButton className="absolute right-3 top-3 bg-white/80 shadow-sm" label="Close navigation" onClick={() => setMobileOpen(false)}>
+            <IconButton className="absolute right-3 top-3 bg-white/80" label="Close navigation" onClick={() => setMobileOpen(false)}>
               <X aria-hidden="true" size={19} />
             </IconButton>
             {sidebar}
@@ -111,8 +116,8 @@ export function AppShell({
         </div>
       ) : null}
 
-      <div className="lg:pl-56">
-        <header className="app-topbar sticky top-0 z-20 flex h-17 items-center justify-between px-4 sm:px-5">
+      <div className={`transition-[padding] duration-200 ${sidebarCompact?"lg:pl-16":"lg:pl-56"}`}>
+        <header className="app-topbar sticky top-0 z-20 flex h-14 items-center justify-between px-3 sm:px-4">
           <div className="flex items-center gap-2 sm:gap-3">
             <IconButton className="lg:hidden" label="Open navigation" onClick={() => setMobileOpen(true)}>
               <Menu aria-hidden="true" size={19} />
@@ -135,7 +140,7 @@ export function AppShell({
                 <Bell aria-hidden="true" size={18} />
                 {unreadCount ? <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[11px] font-semibold leading-5 text-white">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
               </IconButton>
-              {notificationsOpen ? <section aria-label="Notifications" className="absolute right-0 top-12 z-40 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-xl">
+              {notificationsOpen ? <section aria-label="Notifications" className="notification-panel absolute right-0 top-11 z-40 w-[min(24rem,calc(100vw-2rem))] overflow-hidden">
                 <div className="border-b border-[var(--border)] px-4 py-3"><p className="type-section-title text-[var(--navy-900)]">Notifications</p><p className="type-caption text-[var(--muted)]">{unreadCount ? `${unreadCount} new` : "All caught up"}</p></div>
                 <div className="max-h-96 overflow-y-auto">
                   {notifications.isPending ? <p className="p-4 type-body text-[var(--muted)]">Loading...</p> : notificationRows.length === 0 ? <p className="p-4 type-body text-[var(--muted)]">No notifications yet.</p> : notificationRows.map((item) => <div className={`flex gap-2 border-b border-[var(--border)] p-2 last:border-0 ${item.readAt ? "bg-white" : "bg-red-50/60"}`} key={item.id}>
@@ -149,13 +154,13 @@ export function AppShell({
                 </div>
               </section> : null}
             </div>
-            <div className="type-label hidden size-9 place-items-center rounded-full bg-[var(--navy-100)] font-medium text-[var(--navy-900)] sm:grid">
+            <div className="type-label hidden size-9 place-items-center rounded-full border border-white/70 bg-[var(--navy-100)] font-medium text-[var(--navy-900)] sm:grid">
               {principal.displayName.split(" ").map((part) => part[0]).join("").slice(0, 2)}
             </div>
             <Button onClick={onSignOut} variant="ghost">Sign out</Button>
           </div>
         </header>
-        <main className="px-3 py-5 sm:px-4 lg:px-5 lg:py-6">{children}</main>
+        <main className="mx-auto max-w-[1600px] px-3 py-3 sm:px-4 lg:px-5 lg:py-4">{children}</main>
       </div>
       <Dialog onClose={() => setHelpOpen(false)} open={helpOpen} title="How to use PACD Dashboard">
         <div className="space-y-4 type-body text-[var(--ink)]">
