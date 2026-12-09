@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-09 - Direct dashboard domain cutover preparation
+
+- Accepted ADR-0009 for a fresh version 2 deployment at `https://dashboard.pac-d.com/` using the existing Lightsail host, Cognito pool, private S3 bucket, and loopback web port.
+- Changed production frontend/API paths from the retired prefixed registration-domain route to root assets and same-origin `/api/v1`.
+- Added the isolated `dashboard.pac-d.com` Nginx/TLS template and retired the registration-domain PACD Dashboard location template.
+- Reaffirmed that the bootstrap identity has role `ADMIN`; “Super Admin” is only its display name and `SUPER_ADMIN` remains invalid.
+- Updated Hono and its Node adapter to patched releases and pinned the patched XML parser transitively used by Amplify; the production dependency audit reports no known vulnerabilities.
+- Documented destructive cutover scope, backup/restore, unrelated-site protection, and rollback requirements. No application API, authorization rule, or database migration changed.
+
 ## 2026-12-08 - Clean local data and resilient audit errors
 
 - Corrected retained submission audit classification by falling back to the append-only audit snapshot when the live claim or request no longer exists.

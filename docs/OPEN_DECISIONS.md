@@ -10,4 +10,4 @@ Do not invent answers for these items.
 | Payment reference | Optional text |
 | Request category additions | Require contract change; `OTHER` is submission-specific |
 | Hosted backup schedule/retention | Restore-tested logical backup required before launch |
-| Production URL cutover | Intended `/pacd-dashboard/`; coordinate host Nginx and repository rename before deploy |
+| Production URL cutover | Resolved by ADR-0009: `https://dashboard.pac-d.com/` with same-origin `/api/v1` |

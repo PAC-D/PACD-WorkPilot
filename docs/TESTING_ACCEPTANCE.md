@@ -18,7 +18,7 @@ Critical cases:
 12. Audit mutation is rejected.
 13. Idle browser trace has no recurring data requests.
 14. Navigation/focus/reconnect/manual refresh reconciles current data.
-15. Production prefix, API, deep links, and unrelated host sites pass smoke tests.
+15. Production root URL, same-origin API, deep links, and unrelated host sites pass smoke tests; the retired registration-domain route is absent.
 16. Approximate due dates are required; changing one without a reason fails; DOING time accumulates across repeated intervals.
 17. Notification and account deletion enforce recipient/history/self/last-Admin boundaries.
 18. Audit filters bind their cursors to type/person and omit notification read/delete noise.

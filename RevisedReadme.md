@@ -170,9 +170,11 @@ indexed server query.
 - Hosted files use a private S3 bucket and five-minute object-specific URLs.
 - Allowed types are PDF, JPG, PNG, and WebP, at most 2 MB each and at most three per submission.
 
-## Fresh local baseline
+Hosted production is served directly from `https://dashboard.pac-d.com/`, with the existing same-origin API at `/api/v1`.
 
-The previous application was not deployed. Its local database and fictional accounts may be deleted. Replace the old migrations with one baseline migration and seed only one fictional `Local Admin` account without a password.
+## Fresh version 2 baseline
+
+The superseded WorkPilot deployment and its incompatible data may be removed during the approved version 2 cutover. Local development seeds one fictional `Local Admin` without a password. Hosted production bootstraps one real `ADMIN` profile bound to Cognito; `SUPER_ADMIN` is not a role.
 
 After the new baseline is used by another environment, it is immutable. Every later schema change must be a new forward migration.
 

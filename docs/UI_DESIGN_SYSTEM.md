@@ -19,7 +19,7 @@ Use the shared `AppShell`, `Card`, `DataTable`, `SearchField`, pagination, `Mont
 - User: My Work, Claims & Requests, Profile; notifications and help live in the topbar.
 - Admin: Overview, My Work, Claims & Requests, Team, Audit, Profile; notifications and help live in the topbar.
 - The desktop sidebar may collapse to an icon rail. The topbar remains sticky and frosted. Main content uses the shared maximum width and responsive gutters.
-- Production assets and links use the `/pacd-dashboard/` prefix. The title is **PACD Dashboard**.
+- Production assets and links use the root of `https://dashboard.pac-d.com/`. The title is **PACD Dashboard**.
 
 ## Functional presentation
 

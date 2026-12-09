@@ -1,6 +1,6 @@
 # ADR-0006: Lightsail single-instance deployment and manual credential handoff
 
-**Status:** Accepted by product owner | **Date:** 2026-11-20
+**Status:** Partially superseded by ADR-0008 for roles and ADR-0009 for URL/cutover | **Date:** 2026-11-20
 
 ## Context
 PACD Dashboard serves at most 10 active accounts. The product owner selected an existing shared Amazon Lightsail instance in Mumbai and cannot operate an email delivery integration. The instance already terminates HTTPS for `registration.pac-d.com` and hosts separately managed Matalan, Primark and PAC-D projects. The previous AWS candidate used several managed runtime components and Cognito email invitations, which creates unnecessary cost and deployment work for this installation.

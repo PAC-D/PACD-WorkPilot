@@ -2,3 +2,6 @@ packages:
   - "apps/*"
   - "packages/*"
 
+overrides:
+  fast-xml-parser: "5.12.1"
+

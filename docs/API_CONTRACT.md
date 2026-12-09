@@ -1,6 +1,6 @@
 # PACD Dashboard HTTP API
 
-Base URL: `/api/v1`; intended hosted prefix: `/pacd-dashboard/api/v1`. UTF-8 JSON, shared Zod validation, authenticated server-side authorization.
+Base URL: `/api/v1` locally and at `https://dashboard.pac-d.com/api/v1`. UTF-8 JSON, shared Zod validation, authenticated server-side authorization.
 
 ## Responses
 

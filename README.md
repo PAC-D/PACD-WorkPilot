@@ -73,7 +73,7 @@ Integration tests require the fresh PostgreSQL baseline. Do not report the appli
 
 ## Hosted boundary
 
-The approved future topology remains one shared Mumbai Lightsail host, Docker Compose, private PostgreSQL, Cognito, private S3, and host Nginx. The intended application prefix is `/pacd-dashboard/`. No cloud resource is provisioned by this repository.
+The approved hosted topology is one shared Mumbai Lightsail host, Docker Compose, private PostgreSQL, Cognito, private S3, and host Nginx. Production is served directly from `https://dashboard.pac-d.com/`; the API remains same-origin at `/api/v1`. No additional hosted API or application platform is introduced.
 
 Do not add Redis, another database platform, a custom password store, public object storage, timer polling, or a new hosted service without an approved ADR.
 
