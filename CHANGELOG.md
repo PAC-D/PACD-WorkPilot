@@ -8,6 +8,7 @@
 - Changed the Overview Date filter from approximate due date to a Dhaka creation-date cutoff; unfinished work now carries forward until completed.
 - Added a compact per-person progress table for created, completed, overdue, and remaining work.
 - Added a dedicated current start-time column, retained total accumulated active time separately, and made user notes explicit in the clickable work-detail tree.
+- Removed the redundant creation timestamp from the Active time column now that Start time has its own column.
 - Added `0005_overview_created_work.sql` for the Overview assignee/creation-time access pattern and updated the shared Overview response contract.
 
 ## 2026-12-10 - Password visibility and native clipboard behavior
