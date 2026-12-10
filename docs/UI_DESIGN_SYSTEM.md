@@ -9,6 +9,7 @@ PACD Dashboard uses one compact **Deep Navy Glass Workspace** system across auth
 - Inter/system remains the font stack. Caption, label, body, section, page, and metric sizes come only from `packages/ui/src/tokens.css`.
 - Spacing follows the 4/8px grid. Standard controls are 36–40px high, table rows target 44px, surface radius is 6px, and control radius is 4px.
 - Search, text, date, and select controls use thin stroked outlines without shadows. Labeled form controls use a compact floating label that interrupts the outline, matching the approved reference.
+- Authentication is the sole label-layout exception: its dark translucent glass card uses compact labels above controls with transparent backgrounds, avoiding a false solid-color cutout over the glass surface. Its refinement remains isolated to `.login-*` styles and must not alter functional-page controls.
 - Glass is restrained to the shell, cards, menus, and dialogs. Cards are flat, minimally rounded stroked surfaces without elevation; only transient overlays may use a restrained shadow.
 - Motion is purposeful: 140ms controls, 190ms surfaces, and 220ms dialogs. Reduced-motion preferences disable entrance motion.
 

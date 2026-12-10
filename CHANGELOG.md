@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-10 - S3 origin cutover and isolated sign-in refinement
+
+- Confirmed `tohasiddique+sa@pac-d.com` successfully delivers to the base PACD mailbox, resolving the plus-address routing question.
+- Emptied the existing PACD file bucket through the AWS Console and replaced its CORS origin with `https://dashboard.pac-d.com`; external preflight verification returns `200` for the dashboard origin and `403` for the retired registration origin.
+- Left attachment workflow acceptance to the product owner as requested; no automated claim/request upload was created during this change.
+- Refined only the authentication surface into a quieter, compact Deep Navy glass treatment with a subtle grid, restrained translucent panel/card, stroked inputs, and compact labels above controls.
+- Removed the sign-in page's hard-coded floating-label background, so authentication labels remain transparent and cannot mismatch the underlying glass surface. No functional-page or application-shell UI changed.
+- Attempted to synchronize the verified plus address to Cognito and PostgreSQL with subject validation, a transaction, audit, and compensation behavior. The scoped runtime identity lacks `cognito-idp:AdminUpdateUserAttributes`; Cognito rejected the operation before PostgreSQL changed, so production safely remains `tohasiddique@pac-d.com` in both stores pending one authorized Cognito update.
+- Lint, typecheck, all 45 unit tests, and the production build pass. No API contract, authorization rule, dependency, or database migration changed.
+
+## 2026-12-09 - Production cutover state and next-session handoff
+
+- Deployed commit `b0fcd79` as PACD Dashboard version 2 at `https://dashboard.pac-d.com/` on the existing Mumbai Lightsail host. Root and deep-link smoke tests return `200`; unauthenticated `/api/v1/me` correctly returns `401`.
+- Issued the dedicated `dashboard.pac-d.com` TLS certificate, installed the isolated Nginx virtual host, and exposed only the web container on `127.0.0.1:8080`. The API and PostgreSQL have no host port bindings, and `nginx -t` passes.
+- Replaced the hosted database with the fresh version 2 baseline and bootstrapped exactly one local account row: username `superadmin`, employee code `ADMIN-000`, display name `Super Admin`, role `ADMIN`. `SUPER_ADMIN` remains invalid.
+- Replaced the three known legacy Cognito identities with one `superadmin` Cognito identity using the supplied temporary password without logging or storing it. First sign-in must replace the temporary password.
+- Kept the bootstrap email at `tohasiddique@pac-d.com`. Changing it to `tohasiddique+sa@pac-d.com` remains pending until delivery to the plus address is verified from an external sender.
+- Removed only the retired WorkPilot Nginx locations, containers, PostgreSQL volume, Docker images, and `/srv/pacd-projects/PACD-WorkPilot` deployment directory. The retired `https://registration.pac-d.com/workpilot/` route now returns `404`.
+- Preserved the unrelated registration root, Matalan, and Primark sites and did not create another application URL, API, hosted service, identity pool, or storage bucket.
+- Retained the restore-tested rollback package at `/srv/pacd-backups/pacd-dashboard-cutover-20261209T162228Z`, including the PostgreSQL custom dump, prior Nginx configuration, deployment archive, environment backup, and restore-test evidence.
+- Confirmed the new `pacd-dashboard` web, API, and healthy PostgreSQL containers are running. The local repository is clean after removing all one-time cutover helpers.
+- Verification completed: production dependency audit has no known vulnerabilities; type checks, 45 unit tests, six PostgreSQL integration tests, the production build, Nginx validation, and public route smoke tests passed.
+- **Remaining blocker:** the existing private S3 bucket still permits browser CORS from `https://registration.pac-d.com` and rejects `https://dashboard.pac-d.com`. The existing runtime IAM identity lacks `s3:GetBucketCORS` and `s3:PutBucketCORS`, so hosted attachment upload is not ready and legacy bucket-object deletion is unconfirmed. Do not share AWS access keys; complete the exact bucket CORS/object cleanup through the AWS Console or temporary bucket-scoped IAM permissions, verify both origins, then remove the temporary permissions.
+- No application API contract, authorization rule, or database migration changed during the deployment itself.
+
 ## 2026-12-09 - Direct dashboard domain cutover preparation
 
 - Accepted ADR-0009 for a fresh version 2 deployment at `https://dashboard.pac-d.com/` using the existing Lightsail host, Cognito pool, private S3 bucket, and loopback web port.
