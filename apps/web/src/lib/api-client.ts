@@ -1,7 +1,7 @@
 import {
   accountRecordSchema, auditEntrySchema, coreListResponseSchema, fileRecordSchema, notificationSchema,
   overviewSchema, principalSchema, submissionSchema, uploadAuthorizationSchema, workItemSchema,
-  type AuditFilterType, type CreateAccountInput, type CreateSubmissionInput, type CreateWorkInput,
+  type AuditFilterType, type CreateAccountInput, type CreateHostedDashboardAccountInput, type CreateSubmissionInput, type CreateWorkInput,
   type OverviewFilter, type PaySubmissionInput, type Principal, type SubmissionDecisionInput, type UpdateAccountInput,
   type UpdateOwnProfileInput, type UpdateWorkInput,
 } from "@pacd/contracts";
@@ -82,7 +82,7 @@ export const apiClient = {
   async accounts(cursor?: string | null) {
     return parsePayload(coreListResponseSchema(accountRecordSchema), await request(`/accounts?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
   },
-  createAccount(input: CreateAccountInput) { return write("/accounts", input, accountRecordSchema); },
+  createAccount(input: CreateAccountInput | CreateHostedDashboardAccountInput) { return write("/accounts", input, accountRecordSchema); },
   updateAccount(id: string, input: UpdateAccountInput) { return write(`/accounts/${encodeURIComponent(id)}`, input, accountRecordSchema, "PATCH"); },
   deleteAccount(id: string) { return write(`/accounts/${encodeURIComponent(id)}`, undefined, z.object({ id: z.string() }), "DELETE"); },
 

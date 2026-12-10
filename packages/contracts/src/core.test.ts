@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { auditEntrySchema, createAccountInputSchema, createSubmissionInputSchema, createWorkInputSchema, overviewFilterSchema, submissionDecisionInputSchema } from "./core.ts";
+import { auditEntrySchema, createAccountInputSchema, createHostedDashboardAccountInputSchema, createSubmissionInputSchema, createWorkInputSchema, overviewFilterSchema, submissionDecisionInputSchema } from "./core.ts";
 
 const id = "11111111-1111-4111-8111-111111111111";
 
@@ -37,6 +37,14 @@ test("account validation explains username and email formats", () => {
   const email = createAccountInputSchema.safeParse({ displayName: "Example User", email: "not-an-email", employeeCode: "E-1", role: "USER", username: "example.user" });
   assert.equal(email.success, false);
   if (!email.success) assert.match(email.error.issues[0]?.message ?? "", /valid email address/);
+});
+
+test("hosted account creation explains temporary password requirements", () => {
+  const base = { displayName: "Example User", employeeCode: "E-1", role: "USER", username: "example.user" };
+  assert.equal(createHostedDashboardAccountInputSchema.safeParse({ ...base, temporaryPassword: "Temporary-42!" }).success, true);
+  const weak = createHostedDashboardAccountInputSchema.safeParse({ ...base, temporaryPassword: "lowercase-only" });
+  assert.equal(weak.success, false);
+  if (!weak.success) assert.match(weak.error.issues[0]?.message ?? "", /uppercase letter/);
 });
 
 test("audit activity type distinguishes claim and request presentation", () => {

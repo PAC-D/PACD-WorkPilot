@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-10 - Hosted temporary-password account creation field
+
+- Added the existing hosted Cognito temporary-password requirement to the Create Account dialog immediately after Role and moved the submit action to a dedicated lower row.
+- Kept local development account creation password-free and changed the web client to send the hosted account contract only when Cognito mode is active.
+- Added precise browser and shared-schema guidance for the 12–256 character uppercase, lowercase, number, special-character, and no-space requirements.
+- Preserved the security boundary: the temporary password is sent only over the authenticated account-creation request to Cognito and is never stored, logged, audited, or returned.
+- No endpoint, permission, dependency, or database migration changed.
+
 ## 2026-12-10 - S3 origin cutover and isolated sign-in refinement
 
 - Confirmed `tohasiddique+sa@pac-d.com` successfully delivers to the base PACD mailbox, resolving the plus-address routing question.

@@ -30,8 +30,14 @@ export const createAccountInputSchema = z.object({
 export type CreateAccountInput = z.infer<typeof createAccountInputSchema>;
 
 export const createHostedDashboardAccountInputSchema = createAccountInputSchema.extend({
-  temporaryPassword: z.string().min(12).max(256)
-    .regex(/[a-z]/).regex(/[A-Z]/).regex(/[0-9]/).regex(/[^A-Za-z0-9]/).regex(/^\S+$/),
+  temporaryPassword: z.string()
+    .min(12, "Temporary password must contain at least 12 characters")
+    .max(256, "Temporary password must not exceed 256 characters")
+    .regex(/[a-z]/, "Temporary password must include a lowercase letter")
+    .regex(/[A-Z]/, "Temporary password must include an uppercase letter")
+    .regex(/[0-9]/, "Temporary password must include a number")
+    .regex(/[^A-Za-z0-9]/, "Temporary password must include a special character")
+    .regex(/^\S+$/, "Temporary password must not contain spaces"),
 });
 export type CreateHostedDashboardAccountInput = z.infer<typeof createHostedDashboardAccountInputSchema>;
 

@@ -29,7 +29,7 @@ Private notifications identify work assignments and submission receipt/update, i
 
 ### Accounts
 
-No public registration. Admins create, edit, activate/deactivate, re-role, and delete accounts that have no retained business/audit history. Accounts with history must be deactivated. Users may update only their display name; username, employee code, email, and role are immutable from self-service. Hosted users change their password directly through Cognito. Local development uses fictional identities without passwords. The application never stores, logs, audits, or returns passwords.
+No public registration. Admins create, edit, activate/deactivate, re-role, and delete accounts that have no retained business/audit history. Hosted account creation requires an Admin-entered temporary password after Role; the submit action follows it on a separate form row. Cognito forces replacement at first sign-in. Accounts with history must be deactivated. Users may update only their display name; username, employee code, email, and role are immutable from self-service. Hosted users change their password directly through Cognito. Local development uses fictional identities without passwords. The application never stores, logs, audits, or returns passwords.
 
 ## Non-functional requirements
 

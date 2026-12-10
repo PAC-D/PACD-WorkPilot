@@ -35,3 +35,5 @@ Overview keeps the daily table unobstructed and places a Filter action at the ri
 Dialogs use a solid white surface, and floating-label cutouts use that exact white background. Create-work Notes starts at the same height as adjacent controls and remains vertically resizable.
 
 Claims & Requests keeps history as the primary content. Creation opens from a circular, accessible Add new action into the shared dialog; the action uses the light navy surface token at rest, changes to navy with a white icon on hover, and uses only its accessible label/native title so no custom tooltip can overlap the toolbar.
+
+Hosted Create Account places Temporary password immediately after Role and keeps the Create account action on its own full-width row below the fields. Local development does not render a password field.
