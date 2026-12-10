@@ -7,7 +7,7 @@
 - Left attachment workflow acceptance to the product owner as requested; no automated claim/request upload was created during this change.
 - Refined only the authentication surface into a quieter, compact Deep Navy glass treatment with a subtle grid, restrained translucent panel/card, stroked inputs, and compact labels above controls.
 - Removed the sign-in page's hard-coded floating-label background, so authentication labels remain transparent and cannot mismatch the underlying glass surface. No functional-page or application-shell UI changed.
-- Attempted to synchronize the verified plus address to Cognito and PostgreSQL with subject validation, a transaction, audit, and compensation behavior. The scoped runtime identity lacks `cognito-idp:AdminUpdateUserAttributes`; Cognito rejected the operation before PostgreSQL changed, so production safely remains `tohasiddique@pac-d.com` in both stores pending one authorized Cognito update.
+- Updated the production `superadmin` Cognito identity to the verified `tohasiddique+sa@pac-d.com` address through the authorized AWS Console, then synchronized PostgreSQL after verifying the immutable Cognito subject. Both stores now match, `email_verified` is `true`, and the database change has an append-only audit record.
 - Lint, typecheck, all 45 unit tests, and the production build pass. No API contract, authorization rule, dependency, or database migration changed.
 
 ## 2026-12-09 - Production cutover state and next-session handoff
