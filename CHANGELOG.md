@@ -2,6 +2,7 @@
 
 ## 2026-12-10 — Admin Overview work detail and creation-date reporting
 
+- Raised the Team Status card only while its filter popover is open so the popup remains above the following Work Progress table.
 - Made each Admin Overview team row keyboard- and pointer-clickable, opening a bounded, scrollable parent-first work tree with creation time, approximate due date, active time, notes, status, and overdue indicators.
 - Added a conditional Claims & Requests action in the work-detail dialog when that person has submissions.
 - Changed the Overview Date filter from approximate due date to a Dhaka creation-date cutoff; unfinished work now carries forward until completed.
