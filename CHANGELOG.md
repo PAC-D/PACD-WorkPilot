@@ -2,6 +2,7 @@
 
 ## 2026-12-10 — Admin Overview work detail and creation-date reporting
 
+- Hid the fixed `superadmin` maintenance identity only from Overview employee/progress rows and its user filter; backend data, Team, Audit, and authorization remain unchanged.
 - Raised the Team Status card only while its filter popover is open so the popup remains above the following Work Progress table.
 - Made each Admin Overview team row keyboard- and pointer-clickable, opening a bounded, scrollable parent-first work tree with creation time, approximate due date, active time, notes, status, and overdue indicators.
 - Added a conditional Claims & Requests action in the work-detail dialog when that person has submissions.

@@ -32,6 +32,8 @@ Work uses an expandable two-level tree table. Parent chevrons collapse direct ch
 
 Overview keeps the daily table unobstructed and places a Filter action at the right side of its header. The action opens a compact white popover containing exact User and Date fields plus Clear and Filter actions. My Work keeps the Admin assignee selector in the page action area and dedicates the toolbar row to full-width search. Claims/Requests keeps search and status on one desktop row. Audit distributes search, activity, and person controls evenly with the same outer margins. These toolbars stack without horizontal page overflow on narrow screens.
 
+The hosted maintenance identity with username `superadmin` is omitted only from Overview's employee rows, progress rows, and user filter. This is presentation-only; Team, Audit, backend records, and authorization remain unchanged.
+
 Dialogs use a solid white surface, and floating-label cutouts use that exact white background. Create-work Notes starts at the same height as adjacent controls and remains vertically resizable.
 
 Claims & Requests keeps history as the primary content. Creation opens from a circular, accessible Add new action into the shared dialog; the action uses the light navy surface token at rest, changes to navy with a white icon on hover, and uses only its accessible label/native title so no custom tooltip can overlap the toolbar.
