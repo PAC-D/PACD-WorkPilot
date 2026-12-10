@@ -37,3 +37,5 @@ Dialogs use a solid white surface, and floating-label cutouts use that exact whi
 Claims & Requests keeps history as the primary content. Creation opens from a circular, accessible Add new action into the shared dialog; the action uses the light navy surface token at rest, changes to navy with a white icon on hover, and uses only its accessible label/native title so no custom tooltip can overlap the toolbar.
 
 Hosted Create Account places Temporary password immediately after Role and keeps the Create account action on its own full-width row below the fields. Local development does not render a password field.
+
+Every password control provides an accessible eye toggle with visible pressed state and preserves native text selection plus keyboard/context-menu copy and paste. The application never copies credentials to the clipboard automatically.

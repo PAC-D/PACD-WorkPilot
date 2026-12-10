@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10 - Password visibility and native clipboard behavior
+
+- Added a reusable accessible eye show/hide control to the hosted Temporary password field and all three Profile password-change fields.
+- Confirmed sign-in and first-password creation retain their existing accessible eye controls, covering every password surface in the web application.
+- Kept password inputs as native selectable controls so keyboard and context-menu copy/paste work normally; no automatic clipboard write, password persistence, logging, audit payload, or new transport was introduced.
+- No API contract, authorization rule, dependency, or database migration changed.
+
 ## 2026-12-10 - Hosted temporary-password account creation field
 
 - Added the existing hosted Cognito temporary-password requirement to the Create Account dialog immediately after Role and moved the submit action to a dedicated lower row.
