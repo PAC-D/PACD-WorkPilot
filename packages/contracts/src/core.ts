@@ -201,9 +201,12 @@ export type OverviewFilter = z.infer<typeof overviewFilterSchema>;
 
 export const overviewSchema = z.object({
   approvedClaimsAwaitingPayment: z.number().int().nonnegative(),
+  date: z.string().date(),
   employees: z.array(z.object({
-    accountSub: z.string(), displayName: z.string(), doing: z.array(workItemSchema), upcoming: workItemSchema.nullable(),
+    accountSub: z.string(), claimCount: z.number().int().nonnegative(), completedCount: z.number().int().nonnegative(),
+    currentWork: z.array(workItemSchema), displayName: z.string(), overdueCount: z.number().int().nonnegative(),
     pendingClaims: z.number().int().nonnegative(), pendingRequests: z.number().int().nonnegative(),
+    requestCount: z.number().int().nonnegative(), totalCount: z.number().int().nonnegative(),
   })),
   pendingClaims: z.number().int().nonnegative(),
   pendingRequests: z.number().int().nonnegative(),

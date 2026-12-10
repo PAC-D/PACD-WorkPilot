@@ -83,6 +83,8 @@ export function DataTable<T>({
   getRowClassName,
   getRowId,
   getRowKey,
+  getRowLabel,
+  onRowClick,
   rows,
 }: {
   caption: string;
@@ -90,6 +92,8 @@ export function DataTable<T>({
   getRowClassName?: (row: T) => string;
   getRowId?: (row: T) => string;
   getRowKey: (row: T) => string;
+  getRowLabel?: (row: T) => string;
+  onRowClick?: (row: T) => void;
   rows: ReadonlyArray<T>;
 }) {
   return (
@@ -107,7 +111,15 @@ export function DataTable<T>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr className={`border-b border-[var(--border)] last:border-0 hover:bg-[var(--canvas)] ${getRowClassName?.(row) ?? ""}`} id={getRowId?.(row)} key={getRowKey(row)}>
+            <tr
+              aria-label={onRowClick ? getRowLabel?.(row) : undefined}
+              className={`border-b border-[var(--border)] last:border-0 hover:bg-[var(--canvas)] ${onRowClick ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--navy-500)]" : ""} ${getRowClassName?.(row) ?? ""}`}
+              id={getRowId?.(row)}
+              key={getRowKey(row)}
+              onClick={onRowClick ? (event) => { if (!(event.target as HTMLElement).closest("button,a,input,select,textarea")) onRowClick(row); } : undefined}
+              onKeyDown={onRowClick ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onRowClick(row); } } : undefined}
+              tabIndex={onRowClick ? 0 : undefined}
+            >
               {columns.map((column) => (
                 <td className="px-3 py-2 align-middle text-[var(--ink)]" key={column.key}>
                   {column.render(row)}

@@ -54,7 +54,7 @@ test("audit activity type distinguishes claim and request presentation", () => {
   assert.equal(auditEntrySchema.safeParse({ ...base, activityType: "SUBMISSION" }).success, false);
 });
 
-test("overview filters accept one account and exact ISO date", () => {
+test("overview filters accept one account and an ISO creation-date cutoff", () => {
   assert.equal(overviewFilterSchema.safeParse({ accountSub: "user-1", date: "2026-12-08" }).success, true);
   assert.equal(overviewFilterSchema.safeParse({ date: "12/08/2026" }).success, false);
   assert.equal(overviewFilterSchema.safeParse({ from: "2026-12-01", to: "2026-12-08" }).success, false);

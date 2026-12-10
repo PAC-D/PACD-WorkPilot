@@ -452,30 +452,41 @@ export class DashboardService {
       count(*) FILTER (WHERE kind='REQUEST' AND status='PENDING')::text requests,
       count(*) FILTER (WHERE kind='CLAIM' AND status='APPROVED')::text approved FROM submissions`);
     const employees = await this.pool.query<{
-      account_sub: string; display_name: string; doing: WorkRow[]; pending_claims: string; pending_requests: string; upcoming: WorkRow | null;
-    }>(`SELECT a.account_sub,a.display_name,
-      COALESCE((SELECT jsonb_agg(row_to_json(x) ORDER BY x.updated_at DESC) FROM (
-        SELECT w.*,a.display_name assignee_name,(SELECT p.title FROM work p WHERE p.work_id=w.parent_id) parent_title,'0' child_count,'0' completed_child_count
-        FROM work w WHERE w.assignee_sub=a.account_sub AND w.status='DOING'
-          AND ($3::boolean=false OR w.due_date=COALESCE($2::date,(now() AT TIME ZONE 'Asia/Dhaka')::date))
-        ORDER BY w.updated_at DESC LIMIT 20
-      ) x),'[]'::jsonb) doing,
-      (SELECT row_to_json(x) FROM (
-        SELECT w.*,a.display_name assignee_name,(SELECT p.title FROM work p WHERE p.work_id=w.parent_id) parent_title,'0' child_count,'0' completed_child_count
-        FROM work w WHERE w.assignee_sub=a.account_sub AND w.status='TODO'
-          AND w.due_date=COALESCE($2::date,(now() AT TIME ZONE 'Asia/Dhaka')::date)
-        ORDER BY w.due_date,w.created_at,w.work_id LIMIT 1
-      ) x) upcoming,
+      account_sub: string; claim_count: string; completed_count: string; current_work: WorkRow[]; display_name: string;
+      overdue_count: string; pending_claims: string; pending_requests: string; request_count: string; total_count: string; view_date: string;
+    }>(`WITH params AS (
+      SELECT COALESCE($2::date,(now() AT TIME ZONE 'Asia/Dhaka')::date) view_date
+    ) SELECT a.account_sub,a.display_name,p.view_date::text,
+      COALESCE((SELECT jsonb_agg(row_to_json(x) ORDER BY x.root_created_at,x.root_id,x.is_child,x.created_at,x.work_id) FROM (
+        SELECT w.*,a.display_name assignee_name,parent.title parent_title,
+          (SELECT count(*) FROM work c WHERE c.parent_id=w.work_id)::text child_count,
+          (SELECT count(*) FROM work c WHERE c.parent_id=w.work_id AND c.status='DONE')::text completed_child_count,
+          COALESCE(parent.created_at,w.created_at) root_created_at,COALESCE(w.parent_id,w.work_id) root_id,(w.parent_id IS NOT NULL) is_child
+        FROM work w LEFT JOIN work parent ON parent.work_id=w.parent_id
+        WHERE w.assignee_sub=a.account_sub AND w.status<>'DONE'
+          AND w.created_at < ((p.view_date+1)::timestamp AT TIME ZONE 'Asia/Dhaka')
+        ORDER BY root_created_at,root_id,is_child,w.created_at,w.work_id LIMIT 100
+      ) x),'[]'::jsonb) current_work,
+      (SELECT count(*) FROM work w WHERE w.assignee_sub=a.account_sub
+        AND w.created_at < ((p.view_date+1)::timestamp AT TIME ZONE 'Asia/Dhaka'))::text total_count,
+      (SELECT count(*) FROM work w WHERE w.assignee_sub=a.account_sub AND w.status='DONE'
+        AND w.created_at < ((p.view_date+1)::timestamp AT TIME ZONE 'Asia/Dhaka'))::text completed_count,
+      (SELECT count(*) FROM work w WHERE w.assignee_sub=a.account_sub AND w.status<>'DONE' AND w.due_date<p.view_date
+        AND w.created_at < ((p.view_date+1)::timestamp AT TIME ZONE 'Asia/Dhaka'))::text overdue_count,
       (SELECT count(*) FROM submissions s WHERE s.user_sub=a.account_sub AND s.kind='CLAIM' AND s.status='PENDING')::text pending_claims,
-      (SELECT count(*) FROM submissions s WHERE s.user_sub=a.account_sub AND s.kind='REQUEST' AND s.status='PENDING')::text pending_requests
-      FROM accounts a WHERE a.active=true AND ($1::text IS NULL OR a.account_sub=$1)
-      ORDER BY a.display_name,a.account_sub LIMIT 100`, [filter.accountSub ?? null, filter.date ?? null, Boolean(filter.date)]);
+      (SELECT count(*) FROM submissions s WHERE s.user_sub=a.account_sub AND s.kind='REQUEST' AND s.status='PENDING')::text pending_requests,
+      (SELECT count(*) FROM submissions s WHERE s.user_sub=a.account_sub AND s.kind='CLAIM')::text claim_count,
+      (SELECT count(*) FROM submissions s WHERE s.user_sub=a.account_sub AND s.kind='REQUEST')::text request_count
+      FROM accounts a CROSS JOIN params p WHERE a.active=true AND ($1::text IS NULL OR a.account_sub=$1)
+      ORDER BY a.display_name,a.account_sub LIMIT 100`, [filter.accountSub ?? null, filter.date ?? null]);
     const count = counts.rows[0]!;
     return {
+      date: employees.rows[0]?.view_date ?? filter.date ?? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date()),
       approvedClaimsAwaitingPayment: Number(count.approved), pendingClaims: Number(count.claims), pendingRequests: Number(count.requests),
       employees: employees.rows.map((row) => ({ accountSub: row.account_sub, displayName: row.display_name,
-        doing: row.doing.map(mapWork), pendingClaims: Number(row.pending_claims), pendingRequests: Number(row.pending_requests),
-        upcoming: row.upcoming ? mapWork(row.upcoming) : null })),
+        claimCount: Number(row.claim_count), completedCount: Number(row.completed_count), currentWork: row.current_work.map(mapWork),
+        overdueCount: Number(row.overdue_count), pendingClaims: Number(row.pending_claims), pendingRequests: Number(row.pending_requests),
+        requestCount: Number(row.request_count), totalCount: Number(row.total_count) })),
     };
   }
 

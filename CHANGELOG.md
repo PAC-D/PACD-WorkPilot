@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-10 — Admin Overview work detail and creation-date reporting
+
+- Made each Admin Overview team row keyboard- and pointer-clickable, opening a bounded, scrollable parent-first work tree with creation time, approximate due date, active time, notes, status, and overdue indicators.
+- Added a conditional Claims & Requests action in the work-detail dialog when that person has submissions.
+- Changed the Overview Date filter from approximate due date to a Dhaka creation-date cutoff; unfinished work now carries forward until completed.
+- Added a compact per-person progress table for created, completed, overdue, and remaining work.
+- Added a dedicated current start-time column, retained total accumulated active time separately, and made user notes explicit in the clickable work-detail tree.
+- Added `0005_overview_created_work.sql` for the Overview assignee/creation-time access pattern and updated the shared Overview response contract.
+
 ## 2026-12-10 - Password visibility and native clipboard behavior
 
 - Added a reusable accessible eye show/hide control to the hosted Temporary password field and all three Profile password-change fields.
