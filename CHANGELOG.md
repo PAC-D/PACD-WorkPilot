@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 — User-facing page numbers
+
+- Replaced the technical “Cursor-based results” label with a clear Page 1, Page 2, and later page indicator across shared pagination.
+- Retained efficient signed keyset cursors internally while exposing only familiar Previous, current page number, and Next controls.
+
 ## 2026-12-11 — Paginated Audit
 
 - Audit now loads the latest 20 matching activities and requests older/newer keyset pages only when Next or Previous is pressed.

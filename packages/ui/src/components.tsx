@@ -168,17 +168,20 @@ export function Pagination({
   canPrevious,
   onNext,
   onPrevious,
+    page,
 }: {
   canNext: boolean;
   canPrevious: boolean;
   onNext: () => void;
   onPrevious: () => void;
+    page: number;
 }) {
   return (
     <nav aria-label="Table pagination" className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-4 py-3">
-      <p className="type-caption text-[var(--muted)]">Cursor-based results</p>
+        <p aria-live="polite" className="type-caption text-[var(--muted)]">Page {page}</p>
       <div className="flex gap-2">
         <Button disabled={!canPrevious} onClick={onPrevious} variant="secondary">Previous</Button>
+          <span aria-current="page" className="grid min-w-9 place-items-center rounded-[var(--radius-control)] bg-[var(--navy-700)] px-2 type-label text-white">{page}</span>
         <Button disabled={!canNext} onClick={onNext} variant="secondary">Next</Button>
       </div>
     </nav>
