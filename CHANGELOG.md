@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 — Dialog background scroll lock
+
+- Updated the shared dialog so every popup locks page scrolling behind its backdrop and restores the prior document state when the final dialog closes.
+- Removed inactive local database/build/log artifacts and an empty obsolete folder while preserving dependencies, environment configuration, application data, uploads, and backups.
+
 ## 2026-12-11 — Role-specific help
 
 - Replaced the mostly shared help dialog with separate concise Admin and User operating guides.

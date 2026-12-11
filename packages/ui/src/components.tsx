@@ -1,4 +1,25 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, PropsWithChildren, ReactNode } from "react";
+import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type PropsWithChildren, type ReactNode } from "react";
+
+let dialogScrollLocks = 0;
+let previousBodyOverflow = "";
+let previousRootOverflow = "";
+
+function lockDialogScroll(): () => void {
+  if (dialogScrollLocks === 0) {
+    previousBodyOverflow = document.body.style.overflow;
+    previousRootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+  }
+  dialogScrollLocks += 1;
+  return () => {
+    dialogScrollLocks = Math.max(0, dialogScrollLocks - 1);
+    if (dialogScrollLocks === 0) {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
+    }
+  };
+}
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -224,6 +245,7 @@ export function Dialog({ children, footer, onClose, open, title }: {
   open: boolean;
   title: string;
 }) {
+  useEffect(() => open ? lockDialogScroll() : undefined, [open]);
   if (!open) return null;
   return <div className="dialog-backdrop fixed inset-0 z-50 grid place-items-center bg-[var(--navy-950)]/65 p-4 backdrop-blur-sm" onMouseDown={(event)=>{if(event.target===event.currentTarget)onClose();}}>
     <section aria-labelledby="shared-dialog-title" aria-modal="true" className="dialog-surface flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[var(--radius-surface)] border border-[var(--border)] bg-white shadow-[var(--shadow-elevated)]" role="dialog">
