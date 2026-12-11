@@ -19,6 +19,7 @@ Use the shared `AppShell`, `Card`, `DataTable`, `SearchField`, pagination, `Mont
 
 - User: My Work, Claims & Requests, Profile; notifications and help live in the topbar.
 - Admin: Overview, Work & Reports, Claims & Requests, Team, Audit, Profile; notifications and help live in the topbar. Users retain **My Work**. The work page uses Current Work, Previous Work, and Admin-only Reports tabs.
+- Topbar help opens a concise role-specific guide. Admin help covers Overview, Work & Reports, submission decisions/payment, Team/Audit, notifications, and profile. User help covers My Work and Previous Work, own claims/requests and resubmission, notifications, and profile. Admin-only instructions never appear in User help.
 - The desktop sidebar may collapse to an icon rail. The topbar remains sticky and frosted. Main content uses the shared maximum width and responsive gutters.
 - Production assets and links use the root of `https://dashboard.pac-d.com/`. The title is **PACD Dashboard**.
 

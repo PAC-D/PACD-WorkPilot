@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 — Role-specific help
+
+- Replaced the mostly shared help dialog with separate concise Admin and User operating guides.
+- Admin help now covers Overview, Work & Reports, submission review/payment, Team/Audit, notifications, and profile; User help covers own work/history, submissions/resubmission, notifications, and profile.
+
 ## 2026-12-10 — Previous Work and Admin Excel reports
 
 - Added transactional work status intervals and a forward migration so previous-work dates include creation, start, completion, pending, and active overlap.

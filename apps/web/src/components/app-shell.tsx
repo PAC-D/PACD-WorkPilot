@@ -18,6 +18,7 @@ import {
 import { useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 
 import { addBasePath, normalizeBasePath } from "../lib/base-path";
+import { getHelpContent } from "../lib/help-content";
 import { getNavigation } from "../lib/navigation";
 import { apiClient } from "../lib/api-client";
 
@@ -57,6 +58,7 @@ export function AppShell({
   const markRead = useMutation({ mutationFn: apiClient.markNotificationRead, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }) });
   const removeNotification = useMutation({ mutationFn: apiClient.deleteNotification, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }) });
   const navigation = getNavigation(principal);
+  const help = getHelpContent(principal.role);
   const notificationRows = notifications.data?.data ?? [];
   const unreadCount = notificationRows.filter((item) => item.readAt === null).length;
 
@@ -162,13 +164,12 @@ export function AppShell({
         </header>
         <main className="mx-auto max-w-[1600px] px-3 py-3 sm:px-4 lg:px-5 lg:py-4">{children}</main>
       </div>
-      <Dialog onClose={() => setHelpOpen(false)} open={helpOpen} title="How to use PACD Dashboard">
-        <div className="space-y-4 type-body text-[var(--ink)]">
-          <p><strong>Work:</strong> Create top-level or child work, set an approximate due date, and update your assigned status from the table. A parent can finish only after every child is done.</p>
-          <p><strong>Claims & Requests:</strong> Use the plus button to submit an item and attach proof when needed. Open a table row to review its details and documents.</p>
-          <p><strong>Notifications:</strong> The bell shows new activity. Select a notification to open the related work, claim, or request.</p>
-          {principal.role === "ADMIN" ? <p><strong>Admin tools:</strong> Team manages accounts, Overview shows team activity, and Audit contains key recorded changes. Admins may edit work they created, but only its assignee may change status.</p> : null}
-          <p><strong>Profile:</strong> Update your display name and, when hosted sign-in is enabled, change your password.</p>
+      <Dialog onClose={() => setHelpOpen(false)} open={helpOpen} title={help.title}>
+        <div className="max-h-[65vh] space-y-4 overflow-y-auto pr-1 type-body text-[var(--ink)]">
+          {help.sections.map((section) => <section key={section.title}>
+            <h3 className="type-label text-[var(--navy-900)]">{section.title}</h3>
+            <p className="mt-1 text-[var(--muted)]">{section.body}</p>
+          </section>)}
         </div>
       </Dialog>
     </div>
