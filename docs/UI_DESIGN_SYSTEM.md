@@ -25,7 +25,7 @@ Use the shared `AppShell`, `Card`, `DataTable`, `SearchField`, pagination, `Mont
 
 ## Functional presentation
 
-Audit tables use shared status badges for Work, Claim, Request, Account, and Document activity types; optional notes render as `-` when absent. Profile screens render immutable identity data as text and reserve form controls for fields the current user can edit.
+Audit tables show the 20 newest matching activities, use shared keyset pagination that loads another page only after Next/Previous is pressed, and reset to the newest page when Activity or Person changes. They use shared status badges for Work, Claim, Request, Account, and Document activity types; optional notes render as `-` when absent. Profile screens render immutable identity data as text and reserve form controls for fields the current user can edit.
 
 The notification bell uses a red unread count, opens a bounded scrollable menu, and routes selected items to the exact entity. Work status uses a labeled select for the assignee; creator-only editing uses a dialog and never changes table order.
 

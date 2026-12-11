@@ -26,6 +26,6 @@ ADR-0008 authorizes the fresh pre-launch baseline in `apps/api/migrations/0001_b
 | Approval queues | `(status,created_at,submission_id)` | keyset page |
 | Notification inbox | `(recipient_sub,created_at DESC,notification_id DESC)` | keyset page |
 | Audit entity history | `(entity_type,entity_id,occurred_at DESC,audit_id DESC)` | keyset page |
-| Audit by person | `(actor_sub,occurred_at DESC,audit_id DESC)` | keyset page |
+| Audit by person | `(actor_sub,occurred_at DESC,audit_id DESC)` | keyset page; 20 rows in the web client |
 
 SQL offset pagination and unbounded reads are prohibited. Transactions own the domain mutation, audit, notifications, and idempotency result. Money is `bigint` paisa. Dates are PostgreSQL `date`; timestamps are `timestamptz` emitted as UTC.

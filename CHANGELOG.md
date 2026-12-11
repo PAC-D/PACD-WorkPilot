@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 — Paginated Audit
+
+- Audit now loads the latest 20 matching activities and requests older/newer keyset pages only when Next or Previous is pressed.
+- Activity and Person filter changes reset Audit to the newest page, while signed cursors remain bound to those server-side filters.
+
 ## 2026-12-11 — Dialog background scroll lock
 
 - Updated the shared dialog so every popup locks page scrolling behind its backdrop and restores the prior document state when the final dialog closes.

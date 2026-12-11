@@ -126,6 +126,13 @@ test("authorization, self-approval, idempotency and notifications work together"
     await pool.query("DELETE FROM submissions WHERE submission_id=$1", [submissionId]);
     const retainedAudit = await service.listAudit(principal(adminId, "ADMIN"), 100, null, "CLAIM", userId);
     assert.equal(retainedAudit.data.some((entry) => entry.entityId === submissionId && entry.activityType === "CLAIM"), true);
+    const auditPageOne = await service.listAudit(principal(adminId, "ADMIN"), 1);
+    assert.equal(auditPageOne.data.length, 1);
+    assert.equal(auditPageOne.page.hasMore, true);
+    assert.notEqual(auditPageOne.page.nextCursor, null);
+    const auditPageTwo = await service.listAudit(principal(adminId, "ADMIN"), 1, auditPageOne.page.nextCursor);
+    assert.equal(auditPageTwo.data.length, 1);
+    assert.notEqual(auditPageTwo.data[0]?.id, auditPageOne.data[0]?.id);
 
     const removable = await service.createAccount(principal(adminId, "ADMIN"), {
       displayName: "Temporary User", employeeCode: `temp-${suffix}`, role: "USER", username: `temp-${suffix}`,

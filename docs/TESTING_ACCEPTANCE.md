@@ -35,5 +35,6 @@ Critical cases:
 29. Users can page and date-filter only their assigned work history; Admins can filter organization history, with parent/child groups kept together.
 30. Status intervals match work created, pending, active, or completed on a selected Dhaka date; status changes create exactly one next interval transactionally.
 31. Only Admins can generate a required-period Excel report, and its summary and per-employee sheets contain the matching bounded work rows.
+32. Audit initially loads the latest 20 matching activities, fetches older records only after Next, supports Previous, and resets its signed cursor when Activity or Person changes.
 
 Release gates: lint, typecheck, unit tests, integration tests, browser tests, build, dependency audit, accessibility audit, restore test, and deployment smoke test.

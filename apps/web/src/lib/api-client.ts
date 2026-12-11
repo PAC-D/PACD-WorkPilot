@@ -140,7 +140,7 @@ export const apiClient = {
     return parsePayload(z.object({ data: overviewSchema }), await request(`/overview${query.size ? `?${query.toString()}` : ""}`)).data;
   },
   async audit(filters: { actorSub?: string; cursor?: string | null; type?: AuditFilterType } = {}) {
-    const query = new URLSearchParams({ limit: "100" });
+    const query = new URLSearchParams({ limit: "20" });
     if (filters.cursor) query.set("cursor", filters.cursor);
     if (filters.type) query.set("type", filters.type);
     if (filters.actorSub) query.set("actorSub", filters.actorSub);

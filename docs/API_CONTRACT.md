@@ -37,7 +37,7 @@ Base URL: `/api/v1` locally and at `https://dashboard.pac-d.com/api/v1`. UTF-8 J
 | POST | `/files/presign-upload` | owner of pending submission |
 | POST | `/files/:id/finalize` | owner |
 | GET | `/files/:id/download` | owner or Admin |
-| GET | `/audit?type=&actorSub=` | Admin; key activity filtered by exact type/person |
+| GET | `/audit?type=&actorSub=&cursor=&limit=` | Admin; newest key activity first, filtered by exact type/person; web page size 20 |
 
 Work creation requires `dueDate`. Work updates require `dueDateChangeReason` when the stored approximate date changes. Work records include accumulated `activeSeconds`, nullable `doingStartedAt`, and nullable `parentTitle`. Validation errors include field-specific messages suitable for direct form feedback.
 
