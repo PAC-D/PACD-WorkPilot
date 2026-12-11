@@ -52,6 +52,8 @@ Work and projects are one domain.
 - Users create work for themselves. Admins may assign work to anyone.
 - Every work item requires an approximate due date. Only its creator may edit title, notes, and due date; only its assignee may change status. A due-date change requires an audit reason. Status changes do not reorder rows, and a parent cannot be completed before all direct children.
 - Assigning work to another person creates a private `WORK_ASSIGNED` notification.
+- The Work page includes paginated Previous Work. Users see work assigned to them; Admins see organization work and may filter by person and Dhaka date. A date matches creation, a `DOING`/`DONE` transition, or a pending/active interval overlapping that date.
+- Admins may generate a date-bounded Excel workbook with a summary sheet and one sheet per employee. Report generation is not available to Users.
 
 ## Combined submissions
 
@@ -131,6 +133,8 @@ GET    /api/v1/me
 PATCH  /api/v1/me
 GET    /api/v1/work/mine
 GET    /api/v1/work/by-employee/:accountSub     ADMIN
+GET    /api/v1/work/history
+GET    /api/v1/work/report.xlsx?from=&to=        ADMIN
 POST   /api/v1/work
 PATCH  /api/v1/work/:id
 DELETE /api/v1/work/:id
@@ -156,11 +160,10 @@ GET    /api/v1/audit                            ADMIN; filter by type/person
 
 List endpoints default to 20 and cap at 100. Opaque signed cursors bind the viewer and query identity.
 
-Overview defaults to the current `Asia/Dhaka` date. It keeps every currently
-`DOING` work item visible until completion, reports total accumulated active
-time, and selects `TODO` work scheduled for that date. Its compact UI filter
-submits an exact active account and/or one ISO approximate-due date to the
-indexed server query.
+Overview defaults to the current `Asia/Dhaka` date. It keeps every unfinished
+work item created through that date visible until completion and reports total
+accumulated active time. Its compact UI filter submits an exact active account
+and/or one ISO creation-date cutoff to the indexed server query.
 
 ## Authentication and files
 

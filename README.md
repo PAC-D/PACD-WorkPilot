@@ -8,6 +8,8 @@ Status: functional pre-launch implementation in progress. The baseline is define
 
 - Roles: `USER` and `ADMIN`.
 - Work: one table with top-level work and one subwork level; `TODO`, `DOING`, `DONE`.
+- Work history: parent-group pagination with own-assigned access for Users and organization filters for Admins.
+- Reports: Admin-only, required-period Excel export with summary and per-employee sheets.
 - Submissions: one domain with `CLAIM` and `REQUEST` kinds.
 - Claims: Internet Allowance, Travel Allowance, Mobile Allowance, or Other.
 - Requests: Software Installation, Leave, API Access, Purchase, IT Support, General, or Other.

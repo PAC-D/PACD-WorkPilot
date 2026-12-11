@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { auditEntrySchema, createAccountInputSchema, createHostedDashboardAccountInputSchema, createSubmissionInputSchema, createWorkInputSchema, overviewFilterSchema, submissionDecisionInputSchema } from "./core.ts";
+import { auditEntrySchema, createAccountInputSchema, createHostedDashboardAccountInputSchema, createSubmissionInputSchema, createWorkInputSchema, overviewFilterSchema, submissionDecisionInputSchema, workHistoryFilterSchema, workReportFilterSchema } from "./core.ts";
 
 const id = "11111111-1111-4111-8111-111111111111";
 
@@ -58,4 +58,11 @@ test("overview filters accept one account and an ISO creation-date cutoff", () =
   assert.equal(overviewFilterSchema.safeParse({ accountSub: "user-1", date: "2026-12-08" }).success, true);
   assert.equal(overviewFilterSchema.safeParse({ date: "12/08/2026" }).success, false);
   assert.equal(overviewFilterSchema.safeParse({ from: "2026-12-01", to: "2026-12-08" }).success, false);
+});
+
+test("work history and report filters require valid bounded date shapes", () => {
+  assert.equal(workHistoryFilterSchema.safeParse({ accountSub: "user-1", date: "2026-12-10" }).success, true);
+  assert.equal(workHistoryFilterSchema.safeParse({ from: "2026-12-01" }).success, false);
+  assert.equal(workReportFilterSchema.safeParse({ from: "2026-12-01", to: "2026-12-10" }).success, true);
+  assert.equal(workReportFilterSchema.safeParse({ from: "2026-12-10", to: "2026-12-01" }).success, false);
 });

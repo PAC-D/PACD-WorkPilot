@@ -21,6 +21,7 @@ test("Admin navigation contains no duplicate areas", () => {
 
   assert.deepEqual(ids, ["overview", "work", "submissions", "accounts", "audit", "profile"]);
   assert.equal(new Set(ids).size, ids.length);
+  assert.equal(getNavigation(admin).find((item) => item.id === "work")?.label, "Work & Reports");
 });
 
 test("navigation uses stable production-style paths", () => {
@@ -40,6 +41,7 @@ test("User navigation excludes admin-only areas and redirects to work", () => {
   const user: Principal = { ...admin, id: "demo-user", role: "USER" };
 
   assert.deepEqual(getNavigation(user).map((item) => item.id), ["work", "submissions", "profile"]);
+  assert.equal(getNavigation(user).find((item) => item.id === "work")?.label, "My Work");
   assert.deepEqual(resolveRoute("/dashboard", user), { kind: "forbidden" });
   assert.deepEqual(resolveRoute("/", user), { kind: "redirect", path: "/work" });
 });

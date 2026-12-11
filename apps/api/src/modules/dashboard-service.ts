@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type {
   AccountRecord, AuditEntry, AuditFilterType, CreateAccountInput, CreateSubmissionInput, CreateWorkInput,
   Notification, Overview, OverviewFilter, PaySubmissionInput, Principal, Submission, SubmissionDecisionInput,
-  UpdateAccountInput, UpdateOwnProfileInput, UpdateWorkInput, WorkItem,
+  UpdateAccountInput, UpdateOwnProfileInput, UpdateWorkInput, WorkHistoryFilter, WorkHistoryGroup, WorkItem, WorkReportFilter,
 } from "@pacd/contracts";
 import type { Pool, PoolClient } from "pg";
 
@@ -70,6 +70,23 @@ interface SubmissionRow {
   updated_at: Date;
   user_sub: string;
   version: number;
+}
+
+export interface WorkReportRow {
+  activeSecondsInPeriod: number;
+  assigneeName: string;
+  createdAt: string;
+  createdByName: string;
+  dueDate: string;
+  employeeCode: string;
+  completedAt: string | null;
+  firstStartedAt: string | null;
+  id: string;
+  notes: string;
+  parentTitle: string | null;
+  role: AccountRecord["role"];
+  status: WorkItem["status"];
+  title: string;
 }
 
 const workSelect = `SELECT w.*,w.due_date::text AS due_date,
@@ -288,6 +305,7 @@ export class DashboardService {
       }
       await client.query(`INSERT INTO work (work_id,parent_id,title,notes,assignee_sub,created_by,due_date)
         VALUES ($1,$2,$3,$4,$5,$6,$7)`, [input.id, input.parentId ?? null, input.title, input.notes, assignee, actor.id, input.dueDate]);
+      await client.query("INSERT INTO work_status_history (work_id,status,started_at) VALUES ($1,'TODO',now())", [input.id]);
       const created = await client.query<WorkRow>(`${workSelect} WHERE w.work_id=$1`, [input.id]);
       const data = mapWork(created.rows[0]!);
       if (assignee !== actor.id) await this.notify(client, actor.id, assignee, "WORK_ASSIGNED", "WORK", input.id);
@@ -319,6 +337,10 @@ export class DashboardService {
         WHERE work_id=$5 AND version=$6 RETURNING work_id`,
       [input.title, input.notes, input.status, input.dueDate, id, input.version]);
       if (!updated.rowCount) throw new DomainError("CONFLICT", "Work version is stale");
+      if (statusChanged) {
+        await client.query("UPDATE work_status_history SET ended_at=now() WHERE work_id=$1 AND ended_at IS NULL", [id]);
+        await client.query("INSERT INTO work_status_history (work_id,status,started_at) VALUES ($1,$2,now())", [id, input.status]);
+      }
       const result = await client.query<WorkRow>(`${workSelect} WHERE w.work_id=$1`, [id]);
       return { action: "work.updated", data: mapWork(result.rows[0]!), entityId: id, entityType: "WORK",
         oldState: before, reason: dueDateChanged ? input.dueDateChangeReason : null };
@@ -336,6 +358,87 @@ export class DashboardService {
       await client.query("DELETE FROM work WHERE work_id=$1", [id]);
       return { action: "work.deleted", data: { id }, entityId: id, entityType: "WORK", oldState: before };
     });
+  }
+
+  async listWorkHistory(actor: Principal, filter: WorkHistoryFilter, limit: number, cursor?: string | null): Promise<Page<WorkHistoryGroup>> {
+    if (actor.role !== "ADMIN" && filter.accountSub && filter.accountSub !== actor.id) throw new DomainError("FORBIDDEN", "Access denied");
+    const accountSub = actor.role === "ADMIN" ? filter.accountSub ?? null : actor.id;
+    const resource = `work:history:${accountSub ?? "ALL"}:${filter.date ?? "ALL"}`;
+    const sort = this.cursor(actor, resource, cursor);
+    const rootResult = await this.pool.query<{ last_activity_at: Date; root_id: string }>(`WITH roots AS (
+      SELECT p.work_id root_id,GREATEST(p.updated_at,COALESCE(max(c.updated_at),p.updated_at)) last_activity_at
+      FROM work p LEFT JOIN work c ON c.parent_id=p.work_id
+      WHERE p.parent_id IS NULL AND ($1::text IS NULL OR p.assignee_sub=$1)
+        AND ($2::date IS NULL OR EXISTS (
+          SELECT 1 FROM work member JOIN work_status_history h ON h.work_id=member.work_id
+          WHERE (member.work_id=p.work_id OR member.parent_id=p.work_id)
+            AND ((h.status IN ('TODO','DOING')
+              AND h.started_at < (($2::date+1)::timestamp AT TIME ZONE 'Asia/Dhaka')
+              AND COALESCE(h.ended_at,'infinity'::timestamptz) > ($2::date::timestamp AT TIME ZONE 'Asia/Dhaka'))
+              OR (h.status='DONE' AND h.started_at >= ($2::date::timestamp AT TIME ZONE 'Asia/Dhaka')
+                AND h.started_at < (($2::date+1)::timestamp AT TIME ZONE 'Asia/Dhaka')))))
+      GROUP BY p.work_id,p.updated_at
+    ) SELECT * FROM roots
+      WHERE ($3::timestamptz IS NULL OR (last_activity_at,root_id)<($3::timestamptz,$4::uuid))
+      ORDER BY last_activity_at DESC,root_id DESC LIMIT $5`,
+    [accountSub, filter.date ?? null, sort?.[0] ?? null, sort?.[1] ?? null, Math.min(limit, 20) + 1]);
+    const pageLimit = Math.min(limit, 20);
+    const selectedRoots = rootResult.rows.slice(0, pageLimit);
+    if (!selectedRoots.length) return { data: [], page: { hasMore: false, limit: pageLimit, nextCursor: null } };
+    const rootIds = selectedRoots.map((row) => row.root_id);
+    const itemResult = await this.pool.query<WorkRow>(`SELECT * FROM (
+      SELECT w.*,w.due_date::text AS due_date,a.display_name AS assignee_name,
+        parent.title AS parent_title,
+        (SELECT count(*) FROM work c WHERE c.parent_id=w.work_id)::text AS child_count,
+        (SELECT count(*) FROM work c WHERE c.parent_id=w.work_id AND c.status='DONE')::text AS completed_child_count,
+        row_number() OVER (PARTITION BY COALESCE(w.parent_id,w.work_id) ORDER BY (w.parent_id IS NOT NULL),w.created_at,w.work_id) group_rank
+      FROM work w JOIN accounts a ON a.account_sub=w.assignee_sub LEFT JOIN work parent ON parent.work_id=w.parent_id
+      WHERE w.work_id=ANY($1::uuid[]) OR w.parent_id=ANY($1::uuid[])
+    ) ranked WHERE parent_id IS NULL OR group_rank<=51
+      ORDER BY array_position($1::uuid[],COALESCE(parent_id,work_id)),group_rank`, [rootIds]);
+    const items = itemResult.rows.map(mapWork);
+    const activity = new Map(selectedRoots.map((row) => [row.root_id, iso(row.last_activity_at)]));
+    const data = rootIds.flatMap((rootId) => {
+      const parent = items.find((item) => item.id === rootId);
+      if (!parent) return [];
+      const children = items.filter((item) => item.parentId === rootId).slice(0, 50);
+      return [{ children, childrenTruncated: parent.childCount > children.length, lastActivityAt: activity.get(rootId)!, parent }];
+    });
+    const last = selectedRoots.at(-1);
+    const hasMore = rootResult.rows.length > pageLimit;
+    return { data, page: { hasMore, limit: pageLimit, nextCursor: hasMore && last
+      ? this.cursors.encode({ policyVersion: actor.policyVersion, resource, sort: [iso(last.last_activity_at), last.root_id], viewer: actor.id }) : null } };
+  }
+
+  async listWorkReport(actor: Principal, filter: WorkReportFilter): Promise<ReadonlyArray<WorkReportRow>> {
+    requireAdmin(actor);
+    const days = Math.floor((Date.parse(`${filter.to}T00:00:00Z`) - Date.parse(`${filter.from}T00:00:00Z`)) / 86_400_000) + 1;
+    if (days > 366) throw new DomainError("CONFLICT", "Report period cannot exceed 366 days");
+    const result = await this.pool.query<{
+      active_seconds: string; assignee_name: string; completed_at: Date | null; created_at: Date; created_by_name: string; due_date: string;
+      employee_code: string; notes: string; parent_title: string | null; role: AccountRecord["role"];
+      first_started_at: Date | null; status: WorkItem["status"]; title: string; work_id: string;
+    }>(`SELECT w.work_id,w.title,w.notes,w.status,w.created_at,w.due_date::text,a.display_name assignee_name,
+      a.employee_code,a.role,creator.display_name created_by_name,parent.title parent_title,
+      min(h.started_at) FILTER (WHERE h.status='DOING') first_started_at,
+      min(h.started_at) FILTER (WHERE h.status='DONE') completed_at,
+      COALESCE(sum(EXTRACT(EPOCH FROM (LEAST(COALESCE(h.ended_at,(($2::date+1)::timestamp AT TIME ZONE 'Asia/Dhaka')),
+        (($2::date+1)::timestamp AT TIME ZONE 'Asia/Dhaka'))-GREATEST(h.started_at,($1::date::timestamp AT TIME ZONE 'Asia/Dhaka')))))
+        FILTER (WHERE h.status='DOING'),0)::bigint::text active_seconds
+      FROM work w JOIN accounts a ON a.account_sub=w.assignee_sub JOIN accounts creator ON creator.account_sub=w.created_by
+      LEFT JOIN work parent ON parent.work_id=w.parent_id JOIN work_status_history h ON h.work_id=w.work_id
+      WHERE ((h.status IN ('TODO','DOING') AND h.started_at < (($2::date+1)::timestamp AT TIME ZONE 'Asia/Dhaka')
+          AND COALESCE(h.ended_at,'infinity'::timestamptz) > ($1::date::timestamp AT TIME ZONE 'Asia/Dhaka'))
+        OR (h.status='DONE' AND h.started_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Dhaka')
+          AND h.started_at < (($2::date+1)::timestamp AT TIME ZONE 'Asia/Dhaka')))
+      GROUP BY w.work_id,w.title,w.notes,w.status,w.created_at,w.due_date,a.display_name,a.employee_code,a.role,
+        creator.display_name,parent.title
+      ORDER BY a.role,a.display_name,w.created_at,w.work_id LIMIT 10001`, [filter.from, filter.to]);
+    if (result.rows.length > 10000) throw new DomainError("CONFLICT", "Report contains too many work rows; choose a shorter period");
+    return result.rows.map((row) => ({ activeSecondsInPeriod: Number(row.active_seconds), assigneeName: row.assignee_name,
+      completedAt: row.completed_at ? iso(row.completed_at) : null, createdAt: iso(row.created_at), createdByName: row.created_by_name,
+      dueDate: row.due_date, employeeCode: row.employee_code, firstStartedAt: row.first_started_at ? iso(row.first_started_at) : null,
+      id: row.work_id, notes: row.notes, parentTitle: row.parent_title, role: row.role, status: row.status, title: row.title }));
   }
 
   async listSubmissions(actor: Principal, limit: number, cursor?: string | null): Promise<Page<Submission>> {

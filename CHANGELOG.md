@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-10 — Previous Work and Admin Excel reports
+
+- Added transactional work status intervals and a forward migration so previous-work dates include creation, start, completion, pending, and active overlap.
+- Added parent-group keyset pagination with Admin person/date filters and User own-assigned history only.
+- Added clickable parent/child detail dialogs with notes and creator-only editing from Previous Work.
+- Renamed the Admin navigation destination to Work & Reports and added Current Work, Previous Work, and Admin-only Reports tabs.
+- Added required-period `.xlsx` generation with a summary sheet and separate role-prefixed employee sheets.
+
 ## 2026-12-10 — Admin Overview work detail and creation-date reporting
 
 - Hid the fixed `superadmin` maintenance identity only from Overview employee/progress rows and its user filter; backend data, Team, Audit, and authorization remain unchanged.

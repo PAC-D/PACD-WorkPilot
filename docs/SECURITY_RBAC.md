@@ -18,6 +18,7 @@ Authorization is `active account + authenticated identity + role + ownership/obj
 - Users cannot read or edit another user's submission, file, or notification.
 - Users cannot assign work to another account.
 - Only a work creator may edit its title, notes, or approximate due date. Only its assignee may change status; Admin role does not override that status boundary.
+- Users may read Previous Work only for work assigned to them. Admins may read organization history and are the only actors allowed to generate Excel work reports.
 - Only Admins may decide submissions or pay claims.
 - No actor may decide or pay their own submission.
 - Only approved claims may become paid; requests never become paid.

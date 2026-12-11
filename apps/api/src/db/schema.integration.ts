@@ -17,7 +17,7 @@ test.after(async () => pool.end());
 
 test("migration history contains the baseline and forward refinements", async () => {
   const files = (await readdir(new URL("../../migrations/", import.meta.url))).filter((file) => file.endsWith(".sql"));
-  assert.deepEqual(files, ["0001_baseline.sql", "0002_functional_refinements.sql", "0003_work_rules.sql", "0004_overview_filters.sql", "0005_overview_created_work.sql"]);
+  assert.deepEqual(files, ["0001_baseline.sql", "0002_functional_refinements.sql", "0003_work_rules.sql", "0004_overview_filters.sql", "0005_overview_created_work.sql", "0006_work_status_history.sql"]);
 });
 
 test("baseline contains the simplified tables", async () => {
@@ -162,6 +162,7 @@ test("work creator editing, assignee status, stable order and parent completion 
       WHEN $3 THEN '2025-01-12T04:00:00Z'::timestamptz END,
       due_date=CASE WHEN work_id=$2 THEN '2025-01-10'::date ELSE due_date END
       WHERE work_id IN ($1,$2,$3)`, [firstId, parentId, childId]);
+    await pool.query("UPDATE work_status_history h SET started_at=w.created_at FROM work w WHERE h.work_id=w.work_id AND h.work_id IN ($1,$2,$3)", [firstId, parentId, childId]);
 
     const edited = await service.updateWork(principal(adminId, "ADMIN"), firstId, { dueDate: first.dueDate, notes: "Creator edit", status: first.status, title: first.title, version: first.version }, "rules-edit", "rules-edit");
     await assert.rejects(service.updateWork(principal(adminId, "ADMIN"), firstId, { dueDate: edited.dueDate, notes: edited.notes, status: "DOING", title: edited.title, version: edited.version }, "rules-admin-status", "rules-admin-status"), (error: unknown) => error instanceof DomainError && error.code === "FORBIDDEN");
@@ -170,6 +171,15 @@ test("work creator editing, assignee status, stable order and parent completion 
 
     await assert.rejects(service.overview(principal(userId, "USER"), { accountSub: userId }),
       (error: unknown) => error instanceof DomainError && error.code === "FORBIDDEN");
+    await assert.rejects(service.listWorkHistory(principal(userId, "USER"), { accountSub: adminId }, 10),
+      (error: unknown) => error instanceof DomainError && error.code === "FORBIDDEN");
+    const ownHistory = await service.listWorkHistory(principal(userId, "USER"), {}, 10);
+    assert.equal(ownHistory.data.some((group) => group.parent.id === firstId), true);
+    const adminHistory = await service.listWorkHistory(principal(adminId, "ADMIN"), { accountSub: userId }, 10);
+    assert.equal(adminHistory.data.some((group) => group.parent.id === parentId && group.children.some((item) => item.id === childId)), true);
+    await assert.rejects(service.listWorkReport(principal(userId, "USER"), { from: "2025-01-01", to: "2025-01-31" }),
+      (error: unknown) => error instanceof DomainError && error.code === "FORBIDDEN");
+    assert.equal((await service.listWorkReport(principal(adminId, "ADMIN"), { from: "2025-01-01", to: "2025-01-31" })).length >= 3, true);
     const currentOverview = await service.overview(principal(adminId, "ADMIN"), { accountSub: userId });
     assert.deepEqual(currentOverview.employees.map((employee) => employee.accountSub), [userId]);
     assert.equal(currentOverview.employees[0]?.currentWork.some((item) => item.id === firstId), true);
@@ -181,10 +191,10 @@ test("work creator editing, assignee status, stable order and parent completion 
     assert.deepEqual(carryForwardOverview.employees[0]?.currentWork.map((item) => item.id), [firstId, parentId]);
     assert.equal(carryForwardOverview.employees[0]?.overdueCount, 1);
 
-    await assert.rejects(service.updateWork(principal(userId, "USER"), parentId, { dueDate: parent.dueDate, notes: parent.notes, status: "DONE", title: parent.title, version: parent.version }, "rules-parent-early", "rules-parent-early"), (error: unknown) => error instanceof DomainError && error.code === "CONFLICT");
+    await assert.rejects(service.updateWork(principal(userId, "USER"), parentId, { dueDate: "2025-01-10", notes: parent.notes, status: "DONE", title: parent.title, version: parent.version }, "rules-parent-early", "rules-parent-early"), (error: unknown) => error instanceof DomainError && error.code === "CONFLICT");
     const childDone = await service.updateWork(principal(userId, "USER"), childId, { dueDate: child.dueDate, notes: child.notes, status: "DONE", title: child.title, version: child.version }, "rules-child-done", "rules-child-done");
     assert.equal(childDone.status, "DONE");
-    const parentDone = await service.updateWork(principal(userId, "USER"), parentId, { dueDate: parent.dueDate, notes: parent.notes, status: "DONE", title: parent.title, version: parent.version }, "rules-parent-done", "rules-parent-done");
+    const parentDone = await service.updateWork(principal(userId, "USER"), parentId, { dueDate: "2025-01-10", notes: parent.notes, status: "DONE", title: parent.title, version: parent.version }, "rules-parent-done", "rules-parent-done");
     assert.equal(parentDone.status, "DONE");
     assert.deepEqual((await service.listByEmployee(principal(adminId, "ADMIN"), userId, 20)).data.map((item) => item.id), [firstId, parentId, childId]);
   } finally {

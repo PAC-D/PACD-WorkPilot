@@ -21,6 +21,8 @@ Base URL: `/api/v1` locally and at `https://dashboard.pac-d.com/api/v1`. UTF-8 J
 | DELETE | `/accounts/:id` | Admin; never self/last Admin; only without retained history |
 | GET | `/work/mine` | authenticated |
 | GET | `/work/by-employee/:id` | Admin |
+| GET | `/work/history?accountSub=&date=&cursor=` | own assigned work for User; organization work for Admin; parent-group keyset page |
+| GET | `/work/report.xlsx?from=&to=` | Admin only; required inclusive period, maximum 366 days |
 | POST | `/work` | authenticated; cross-user assignment Admin only |
 | PATCH | `/work/:id` | creator for details; assignee for status |
 | DELETE | `/work/:id` | creator or Admin |
@@ -38,6 +40,8 @@ Base URL: `/api/v1` locally and at `https://dashboard.pac-d.com/api/v1`. UTF-8 J
 | GET | `/audit?type=&actorSub=` | Admin; key activity filtered by exact type/person |
 
 Work creation requires `dueDate`. Work updates require `dueDateChangeReason` when the stored approximate date changes. Work records include accumulated `activeSeconds`, nullable `doingStartedAt`, and nullable `parentTitle`. Validation errors include field-specific messages suitable for direct form feedback.
+
+Previous Work returns parent groups newest-activity first, with at most 50 direct children per parent. Its optional date is interpreted in `Asia/Dhaka` and matches creation, a start/completion transition, or a `TODO`/`DOING` interval overlapping that day. Excel reports are bounded to 10,000 matching work rows and contain no credentials or file URLs.
 
 Overview without `date` uses the current `Asia/Dhaka` date. Its bounded `currentWork` tree contains unfinished work created on or before that date, ordered parent-first, so unfinished work carries forward without using approximate due date as the filter. Each employee also has total created, completed, overdue, claim, and request counts; overdue is derived when an unfinished item’s approximate due date is earlier than the selected date. `accountSub` uses exact active-account matching. Both filters are server-validated and use the declared Overview index.
 

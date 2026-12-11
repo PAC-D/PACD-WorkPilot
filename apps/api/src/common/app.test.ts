@@ -58,3 +58,10 @@ test("GET /overview rejects a non-ISO date before querying data", async () => {
   assert.equal(body.error.code, "VALIDATION_ERROR");
   assert.notEqual(body.error.details, null);
 });
+
+test("work history requires authentication and report dates are validated", async () => {
+  const platform = {} as unknown as DashboardService;
+  assert.equal((await testApi(async () => null, platform).request("/api/v1/work/history")).status, 401);
+  const response = await testApi(async () => principal, platform).request("/api/v1/work/report.xlsx?from=2026-12-10&to=2026-12-01");
+  assert.equal(response.status, 400);
+});

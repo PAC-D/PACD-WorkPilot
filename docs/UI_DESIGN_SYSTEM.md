@@ -18,7 +18,7 @@ Use the shared `AppShell`, `Card`, `DataTable`, `SearchField`, pagination, `Mont
 ## Navigation and shell
 
 - User: My Work, Claims & Requests, Profile; notifications and help live in the topbar.
-- Admin: Overview, My Work, Claims & Requests, Team, Audit, Profile; notifications and help live in the topbar.
+- Admin: Overview, Work & Reports, Claims & Requests, Team, Audit, Profile; notifications and help live in the topbar. Users retain **My Work**. The work page uses Current Work, Previous Work, and Admin-only Reports tabs.
 - The desktop sidebar may collapse to an icon rail. The topbar remains sticky and frosted. Main content uses the shared maximum width and responsive gutters.
 - Production assets and links use the root of `https://dashboard.pac-d.com/`. The title is **PACD Dashboard**.
 
@@ -29,6 +29,8 @@ Audit tables use shared status badges for Work, Claim, Request, Account, and Doc
 The notification bell uses a red unread count, opens a bounded scrollable menu, and routes selected items to the exact entity. Work status uses a labeled select for the assignee; creator-only editing uses a dialog and never changes table order.
 
 Work uses an expandable two-level tree table. Parent chevrons collapse direct children, child rows retain visible inheritance, and search reveals matching parents and children. Creation and editing use dialogs so the table remains the primary workspace.
+
+Previous Work initially shows newest parent groups and opens a compact, scrollable indented parent/child detail dialog on row selection. Person/date filters and shared pagination remain above/below the table. Reports use two required date controls and one Download Excel action.
 
 Overview keeps the daily table unobstructed and places a Filter action at the right side of its header. The action opens a compact white popover containing exact User and Date fields plus Clear and Filter actions. My Work keeps the Admin assignee selector in the page action area and dedicates the toolbar row to full-width search. Claims/Requests keeps search and status on one desktop row. Audit distributes search, activity, and person controls evenly with the same outer margins. These toolbars stack without horizontal page overflow on narrow screens.
 

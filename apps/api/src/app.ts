@@ -3,7 +3,7 @@ import {
   createWorkInputSchema, paySubmissionInputSchema, resubmitSubmissionInputSchema,
   overviewFilterSchema,
   submissionDecisionInputSchema, updateAccountInputSchema, updateOwnProfileInputSchema, updateWorkInputSchema,
-  uploadIntentSchema, type AccountRecord, type CreateAccountInput, type CreateHostedDashboardAccountInput,
+  uploadIntentSchema, workHistoryFilterSchema, workReportFilterSchema, type AccountRecord, type CreateAccountInput, type CreateHostedDashboardAccountInput,
   type Principal,
 } from "@pacd/contracts";
 import { Hono, type Context } from "hono";
@@ -12,6 +12,7 @@ import { requestId } from "hono/request-id";
 
 import { CursorError } from "./common/cursor.ts";
 import { DomainError, type DashboardService } from "./modules/dashboard-service.ts";
+import { buildWorkReport } from "./reports/work-report.ts";
 import type { FileService } from "./files/file-service.ts";
 import type { LocalObjectStorage } from "./files/local-storage.ts";
 
@@ -91,6 +92,21 @@ export function createApi(dependencies: ApiDependencies) {
     app.get("/api/v1/work/by-employee/:id", async (context) => {
       const actor = await authenticate(context.req.raw); if (!actor) return unauthenticated(context);
       return context.json(await platform.listByEmployee(actor, context.req.param("id"), limit(context.req.query("limit")), context.req.query("cursor")));
+    });
+    app.get("/api/v1/work/history", async (context) => {
+      const actor = await authenticate(context.req.raw); if (!actor) return unauthenticated(context);
+      const parsed = workHistoryFilterSchema.safeParse({ accountSub: context.req.query("accountSub") || undefined, date: context.req.query("date") || undefined });
+      if (!parsed.success) return invalid(context, parsed.error.flatten());
+      return context.json(await platform.listWorkHistory(actor, parsed.data, limit(context.req.query("limit")), context.req.query("cursor")));
+    });
+    app.get("/api/v1/work/report.xlsx", async (context) => {
+      const actor = await authenticate(context.req.raw); if (!actor) return unauthenticated(context);
+      const parsed = workReportFilterSchema.safeParse({ from: context.req.query("from"), to: context.req.query("to") });
+      if (!parsed.success) return invalid(context, parsed.error.flatten());
+      const bytes = await buildWorkReport(await platform.listWorkReport(actor, parsed.data), parsed.data);
+      return new Response(bytes, { headers: { "Cache-Control": "private, no-store",
+        "Content-Disposition": `attachment; filename="pacd-work-report-${parsed.data.from}-to-${parsed.data.to}.xlsx"`,
+        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } });
     });
     app.post("/api/v1/work", async (context) => {
       const actor = await authenticate(context.req.raw); if (!actor) return unauthenticated(context);

@@ -32,5 +32,8 @@ Critical cases:
 26. Overview defaults to Dhaka today, carries every current `DOING` item with total active time, and applies exact account/date filters server-side through the matching index without interval polling.
 27. Work, submission, and audit toolbars use their intended single-row desktop grids and stack without page overflow on narrow screens.
 28. Retained claim/request audit entries remain correctly classified after their live submission is removed, and response-schema failures show a concise retry message rather than raw validation data.
+29. Users can page and date-filter only their assigned work history; Admins can filter organization history, with parent/child groups kept together.
+30. Status intervals match work created, pending, active, or completed on a selected Dhaka date; status changes create exactly one next interval transactionally.
+31. Only Admins can generate a required-period Excel report, and its summary and per-employee sheets contain the matching bounded work rows.
 
 Release gates: lint, typecheck, unit tests, integration tests, browser tests, build, dependency audit, accessibility audit, restore test, and deployment smoke test.

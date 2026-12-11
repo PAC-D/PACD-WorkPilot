@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { pageSchema, periodMonthSchema } from "./common.ts";
+import { dateOnlySchema, pageSchema, periodMonthSchema } from "./common.ts";
 import { fileRecordSchema } from "./files.ts";
 
 export const accountRoleSchema = z.enum(["USER", "ADMIN"]);
@@ -73,6 +73,29 @@ export const workItemSchema = z.object({
   version: z.number().int().positive(),
 });
 export type WorkItem = z.infer<typeof workItemSchema>;
+
+export const workHistoryFilterSchema = z.object({
+  accountSub: z.string().trim().min(1).optional(),
+  date: dateOnlySchema.optional(),
+}).strict();
+export type WorkHistoryFilter = z.infer<typeof workHistoryFilterSchema>;
+
+export const workHistoryGroupSchema = z.object({
+  children: z.array(workItemSchema).max(50),
+  childrenTruncated: z.boolean(),
+  lastActivityAt: z.string().datetime(),
+  parent: workItemSchema,
+});
+export type WorkHistoryGroup = z.infer<typeof workHistoryGroupSchema>;
+
+export const workReportFilterSchema = z.object({
+  from: dateOnlySchema,
+  to: dateOnlySchema,
+}).strict().refine(({ from, to }) => from <= to, {
+  message: "The start date must not be after the end date",
+  path: ["to"],
+});
+export type WorkReportFilter = z.infer<typeof workReportFilterSchema>;
 
 export const createWorkInputSchema = z.object({
   assigneeSub: z.string().min(1).optional(),

@@ -12,7 +12,8 @@ const navigation: ReadonlyArray<NavigationItem> = [
 ];
 
 export function getNavigation(principal: Principal): ReadonlyArray<NavigationItem> {
-  return navigation.filter((item) => item.roles.includes(principal.role));
+  return navigation.filter((item) => item.roles.includes(principal.role)).map((item) =>
+    item.id === "work" && principal.role === "ADMIN" ? { ...item, label: "Work & Reports" } : item);
 }
 
 export function getNavigationPath(id: string, principal: Principal): string | null {

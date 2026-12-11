@@ -1,9 +1,9 @@
 import {
   accountRecordSchema, auditEntrySchema, coreListResponseSchema, fileRecordSchema, notificationSchema,
-  overviewSchema, principalSchema, submissionSchema, uploadAuthorizationSchema, workItemSchema,
+  overviewSchema, principalSchema, submissionSchema, uploadAuthorizationSchema, workHistoryGroupSchema, workItemSchema,
   type AuditFilterType, type CreateAccountInput, type CreateHostedDashboardAccountInput, type CreateSubmissionInput, type CreateWorkInput,
   type OverviewFilter, type PaySubmissionInput, type Principal, type SubmissionDecisionInput, type UpdateAccountInput,
-  type UpdateOwnProfileInput, type UpdateWorkInput,
+  type UpdateOwnProfileInput, type UpdateWorkInput, type WorkHistoryFilter, type WorkReportFilter,
 } from "@pacd/contracts";
 import { z } from "zod";
 
@@ -28,16 +28,21 @@ function parsePayload<T>(schema: z.ZodType<T>, value: unknown): T {
 
 function localIdentity(): string | null { return sessionStorage.getItem(identityKey); }
 
-async function request(path: string, init: RequestInit = {}): Promise<unknown> {
-  const headers = new Headers(init.headers);
-  headers.set("Accept", "application/json");
-  if (init.body) headers.set("Content-Type", "application/json");
+async function authorizedHeaders(accept: string, initial?: HeadersInit): Promise<Headers> {
+  const headers = new Headers(initial);
+  headers.set("Accept", accept);
   const identity = localIdentity();
   if (identity) headers.set("X-PACD-Dashboard-Local-User", identity);
   if (authMode === "cognito") {
     const token = await hostedAuthClient.accessToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
   }
+  return headers;
+}
+
+async function request(path: string, init: RequestInit = {}): Promise<unknown> {
+  const headers = await authorizedHeaders("application/json", init.headers);
+  if (init.body) headers.set("Content-Type", "application/json");
   let response: Response;
   try { response = await fetch(`${apiBase}${path}`, { ...init, headers }); }
   catch { throw new ApiError(0, `Cannot reach the PACD Dashboard API at ${apiBase}. Check the server connection, then retry.`); }
@@ -95,6 +100,25 @@ export const apiClient = {
   createWork(input: CreateWorkInput) { return write("/work", input, workItemSchema); },
   updateWork(id: string, input: UpdateWorkInput) { return write(`/work/${encodeURIComponent(id)}`, input, workItemSchema, "PATCH"); },
   deleteWork(id: string) { return write(`/work/${encodeURIComponent(id)}`, undefined, z.object({ id: z.string().uuid() }), "DELETE"); },
+  async workHistory(filters: WorkHistoryFilter = {}, cursor?: string | null) {
+    const query = new URLSearchParams({ limit: "10" });
+    if (filters.accountSub) query.set("accountSub", filters.accountSub);
+    if (filters.date) query.set("date", filters.date);
+    if (cursor) query.set("cursor", cursor);
+    return parsePayload(coreListResponseSchema(workHistoryGroupSchema), await request(`/work/history?${query.toString()}`));
+  },
+  async downloadWorkReport(filters: WorkReportFilter) {
+    const query = new URLSearchParams(filters);
+    let response: Response;
+    try { response = await fetch(`${apiBase}/work/report.xlsx?${query.toString()}`, { headers: await authorizedHeaders("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") }); }
+    catch { throw new ApiError(0, "Cannot reach the PACD Dashboard API. Check the connection, then retry."); }
+    if (!response.ok) {
+      let message = "Report generation failed";
+      try { const body = z.object({ error: z.object({ message: z.string() }) }).parse(await response.json()); message = body.error.message; } catch { /* use concise fallback */ }
+      throw new ApiError(response.status, message);
+    }
+    return response.blob();
+  },
 
   async submissions(cursor?: string | null) {
     return parsePayload(coreListResponseSchema(submissionSchema), await request(`/submissions?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`));
